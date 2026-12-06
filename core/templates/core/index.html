@@ -495,9 +495,28 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-8 px-4 text-center text-xs font-mono text-gray-400 dark:text-neutral-500 transition-colors duration-300">
-        &copy; 2026 Arya Gilang Prasetya. Built with Love.
-    </footer>
+    <footer class="border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-8 px-4 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto flex flex-col items-center space-y-4">
+        
+        <!-- Reaction Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 font-mono text-xs">
+            <span class="text-gray-400 dark:text-neutral-500 mr-1">vibe_check:</span>
+            
+            {% for r in reactions %}
+            <button type="button"
+                    data-slug="{{ r.slug }}"
+                    class="reaction-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-neutral-800 bg-[#f9f9f9] dark:bg-neutral-950 text-gray-600 dark:text-neutral-400 hover:border-black dark:hover:border-white active:scale-95 transition-all cursor-pointer">
+                <span>{{ r.emoji }}</span>
+                <span class="reaction-count font-bold text-gray-900 dark:text-white ml-0.5">{{ r.count }}</span>
+            </button>
+            {% endfor %}
+        </div>
+
+        <p class="text-xs font-mono text-gray-400 dark:text-neutral-500 text-center">
+            &copy; 2026 Arya Gilang Prasetya. Built with Love.
+        </p>
+    </div>
+</footer>
 
     <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
     <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
@@ -753,6 +772,65 @@
         });
 
         resetIdleTimer();
+
+        // Reaction Bar Logic (LocalStorage state + Django Fetch)
+const reactedSlugs = JSON.parse(localStorage.getItem('portfolio_reactions') || '[]');
+const reactionButtons = document.querySelectorAll('.reaction-btn');
+
+function styleReactionBtn(btn, isActive) {
+    if (isActive) {
+        btn.classList.add('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
+        btn.classList.remove('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
+    } else {
+        btn.classList.remove('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
+        btn.classList.add('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
+    }
+}
+
+reactionButtons.forEach(btn => {
+    const slug = btn.dataset.slug;
+    if (reactedSlugs.includes(slug)) {
+        styleReactionBtn(btn, true);
+    }
+
+    btn.addEventListener('click', async () => {
+        const alreadyReacted = reactedSlugs.includes(slug);
+        const action = alreadyReacted ? 'remove' : 'add';
+
+        // Optimistic UI update
+        const countEl = btn.querySelector('.reaction-count');
+        const currentCount = parseInt(countEl.textContent, 10) || 0;
+        countEl.textContent = action === 'add' ? currentCount + 1 : Math.max(0, currentCount - 1);
+
+        if (action === 'add') {
+            reactedSlugs.push(slug);
+            styleReactionBtn(btn, true);
+        } else {
+            const idx = reactedSlugs.indexOf(slug);
+            if (idx > -1) reactedSlugs.splice(idx, 1);
+            styleReactionBtn(btn, false);
+        }
+        localStorage.setItem('portfolio_reactions', JSON.stringify(reactedSlugs));
+
+        // Sync with Django backend
+        try {
+            const res = await fetch("{% url 'toggle_reaction' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ slug, action })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                countEl.textContent = data.count;
+            }
+        } catch (err) {
+            console.error('Reaction sync failed:', err);
+        }
+    });
+});
     </script>
 
 </body>

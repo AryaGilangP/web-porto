@@ -1,7 +1,20 @@
 # core/views.py
 from django.shortcuts import render
 from django.http import Http404
+import json
+from django.http import JsonResponse
+from django.db.models import F
+from django.views.decorators.http import require_POST
+from .models import PortfolioReaction
 # Mock database of your actual projects
+DEFAULT_REACTIONS = [
+    {"slug": "clean", "emoji": "🚀", "label": "clean"},
+    {"slug": "fire", "emoji": "🔥", "label": "fire"},
+    {"slug": "like", "emoji": "👍", "label": "solid"},
+    {"slug": "music", "emoji": "🎵", "label": "good taste"},
+    {"slug": "flower", "emoji": "🌸", "label": "romantic"},
+    {"slug": "lifejacket", "emoji": "🦺", "label": "lifesaver"},
+]
 PROJECTS_DATA = {
     'lapo-marpaung': {
         'title': 'Lapo Marpaung',
@@ -78,8 +91,10 @@ PROJECTS_DATA = {
 }
 
 def index(request):
-    # Pass the projects dictionary to the homepage template
-    return render(request, 'core/index.html', {'projects': PROJECTS_DATA})
+    return render(request, 'core/index.html', {
+        'projects': PROJECTS_DATA,
+        'reactions': get_reactions(),
+    })
 
 def project_detail(request, project_slug):
     # Fetch project details using the URL slug string
@@ -89,7 +104,39 @@ def project_detail(request, project_slug):
     return render(request, 'core/project_detail.html', {'project': project})
 
 def about(request):
-    return render(request, 'core/about.html')
+    return render(request, 'core/about.html', {
+        'reactions': get_reactions(),
+    })
 
 def flower(request):
     return render(request, 'core/flower.html')
+
+def get_reactions():
+    for item in DEFAULT_REACTIONS:
+        PortfolioReaction.objects.get_or_create(
+            slug=item["slug"],
+            defaults={"emoji": item["emoji"], "label": item["label"], "count": 0},
+        )
+    return PortfolioReaction.objects.all()
+
+# Pass 'reactions': get_reactions() into your index (and about) view context!
+
+@require_POST
+def toggle_reaction(request):
+    try:
+        data = json.loads(request.body)
+        slug = data.get("slug")
+        action = data.get("action", "add")  # 'add' or 'remove'
+
+        reaction = PortfolioReaction.objects.get(slug=slug)
+        if action == "add":
+            reaction.count = F("count") + 1
+        elif action == "remove" and reaction.count > 0:
+            reaction.count = F("count") - 1
+
+        reaction.save(update_fields=["count"])
+        reaction.refresh_from_db()
+
+        return JsonResponse({"slug": reaction.slug, "count": reaction.count})
+    except PortfolioReaction.DoesNotExist:
+        return JsonResponse({"error": "Invalid reaction"}, status=404)

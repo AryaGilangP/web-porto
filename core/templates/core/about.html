@@ -54,7 +54,6 @@
 
             <!-- Mobile Controls -->
             <div class="flex items-center space-x-2.5 md:hidden">
-                <span id="jkt-clock-mobile" class="font-mono text-xs text-gray-400 dark:text-neutral-500">jkt --:--</span>
 
                 <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300" aria-label="Toggle Dark Mode">
                     <svg class="hidden dark:block w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -379,20 +378,6 @@
             menu.classList.toggle('hidden');
         });
 
-        // 3. Live Jakarta Time (WIB / UTC+7)
-        function updateJktClock() {
-            const now = new Date();
-            const timeStr = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Asia/Jakarta',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-            }).format(now);
-            const mobileClock = document.getElementById('jkt-clock-mobile');
-            if (mobileClock) mobileClock.textContent = `jkt ${timeStr}`;
-        }
-        updateJktClock();
-        setInterval(updateJktClock, 15000);
 
         // 4. Landscape Profile Carousel (Prev/Next + Dots)
         const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
