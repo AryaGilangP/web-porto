@@ -108,6 +108,7 @@
                 <p class="text-base sm:text-xl text-gray-600 dark:text-neutral-400 max-w-xl leading-relaxed">
                     I build web applications and digital management systems. Currently studying Information Systems at Universitas Indonesia, bridging software architecture with strategic product solutions.
                 </p>
+
                 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
                     <a href="#projects" class="text-center bg-black dark:bg-white text-white dark:text-black font-medium px-6 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition shadow-sm text-sm sm:text-base">View projects</a>
@@ -123,7 +124,12 @@
                 <div class="divide-y divide-gray-100 dark:divide-neutral-800 font-mono text-xs sm:text-sm">
                     <div class="flex justify-between py-2"><span class="text-gray-400 dark:text-neutral-500">location</span><span class="text-right">Kota Depok / Jakarta</span></div>
                     <div class="flex justify-between py-2"><span class="text-gray-400 dark:text-neutral-500">education</span><span class="text-right">Universitas Indonesia</span></div>
-                    <div class="flex justify-between py-2"><span class="text-gray-400 dark:text-neutral-500">status</span><span class="text-green-600 dark:text-green-400 font-bold">● SINGLE</span></div>
+                    <div class="flex justify-between py-2">
+                        <span class="text-gray-400 dark:text-neutral-500">status</span>
+                        <a href="{% url 'flower' %}" title="Click for a surprise 🌸" class="text-green-600 dark:text-green-400 font-bold hover:text-pink-500 dark:hover:text-pink-400 transition-colors cursor-pointer">
+                            ● SINGLE
+                        </a>
+                    </div>                    
                     <div class="flex justify-between py-2"><span class="text-gray-400 dark:text-neutral-500">github</span><span class="text-right"><a href="https://github.com/AryaGilangP" target="_blank" class="underline hover:text-gray-600 dark:hover:text-neutral-300">AryaGilangP</a></span></div>
                     <div class="flex justify-between py-2"><span class="text-gray-400 dark:text-neutral-500">gitlab</span><span class="text-right"><a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" class="underline hover:text-gray-600 dark:hover:text-neutral-300">arya.gilang</a></span></div>
                 </div>
@@ -177,7 +183,7 @@
                                 <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Product Intern</h3>
                                 <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Katalis AI</p>
                             </div>
-                            <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Jul 2026 — Sep 2026</span>
+                            <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Jul 2026 — Present</span>
                         </div>
                         <ul class="list-disc list-outside ml-4 text-gray-600 dark:text-neutral-400 text-sm space-y-2 leading-relaxed">
                             <li>Write and maintain product documentation: PRDs, user stories, release notes, and internal SOPs.</li>
@@ -428,8 +434,9 @@
         <section id="contact" class="py-16 sm:py-20 min-h-[50vh] flex flex-col justify-center">
             <div class="max-w-2xl mx-auto text-center space-y-5 sm:space-y-6">
                 <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Let's connect.</h2>
-                <p class="text-sm sm:text-base text-gray-600 dark:text-neutral-400 leading-relaxed">
-                    Whether you want to talk about project/product managements, software platforms, application design workflows, or marketing metrics—drop me a message or explore my repositories.
+                
+                <p class="font-mono text-sm text-gray-800 dark:text-neutral-200 italic py-2">
+                    "Building systems by profession, building connections by passion."
                 </p>
                 <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row flex-wrap justify-center items-stretch sm:items-center gap-3 sm:gap-4">
                     <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aryagilang05@gmail.com" 
@@ -471,6 +478,29 @@
     </footer>
 
     <!-- Scripts: Theme Toggle, Mobile Menu & Center-Mode Carousel -->
+    <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
+    <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
+        <div id="idle-modal-card" class="max-w-lg w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-8 sm:p-10 text-center shadow-2xl transform scale-95 transition-transform duration-500 space-y-5">
+            <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
+                <span class="h-2 w-2 rounded-full bg-green-500 animate-ping"></span>
+                <span>idle_detected · 5s</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug">
+                "hey, are you still there?"
+            </h3>
+
+            <p class="font-mono text-xs sm:text-sm text-gray-500 dark:text-neutral-400">
+                — backburner, niki
+            </p>
+
+            <div class="pt-2">
+                <button id="idle-close-btn" type="button" class="px-5 py-2 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs hover:bg-gray-800 dark:hover:bg-neutral-200 transition cursor-pointer">
+                    yes, i'm here
+                </button>
+            </div>
+        </div>
+    </div>
     <script>
         // 1. Dark Mode Toggle
         const themeToggles = document.querySelectorAll('.theme-toggle');
@@ -609,6 +639,55 @@
             startAutoSlide();
         });
         updateCarouselPosition();
+        
+        // 4. 5-Second Idle Center Popup ("Backburner" - NIKI)
+        const idleModal = document.getElementById('idle-modal');
+        const idleModalCard = document.getElementById('idle-modal-card');
+        const idleCloseBtn = document.getElementById('idle-close-btn');
+        let idleTimer;
+        let isIdleOpen = false;
+
+        function showIdleModal() {
+            if (!idleModal || isIdleOpen) return;
+            isIdleOpen = true;
+            idleModal.classList.remove('opacity-0', 'pointer-events-none');
+            idleModal.classList.add('opacity-100', 'pointer-events-auto');
+            idleModalCard.classList.remove('scale-95');
+            idleModalCard.classList.add('scale-100');
+        }
+
+        function hideIdleModal() {
+            if (!idleModal) return;
+            isIdleOpen = false;
+            idleModal.classList.add('opacity-0', 'pointer-events-none');
+            idleModal.classList.remove('opacity-100', 'pointer-events-auto');
+            idleModalCard.classList.add('scale-95');
+            idleModalCard.classList.remove('scale-100');
+            resetIdleTimer();
+        }
+
+        function resetIdleTimer() {
+            if (isIdleOpen) return; // Jangan reset otomatis saat modal sedang terbuka agar tidak langsung hilang begitu mouse tersenggol
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(showIdleModal, 5000); // 5000 ms = 5 detik
+        }
+
+        if (idleCloseBtn) {
+            idleCloseBtn.addEventListener('click', hideIdleModal);
+        }
+        if (idleModal) {
+            idleModal.addEventListener('click', (e) => {
+                if (e.target === idleModal) hideIdleModal();
+            });
+        }
+
+        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+            window.addEventListener(evt, () => {
+                if (!isIdleOpen) resetIdleTimer();
+            }, { passive: true });
+        });
+
+        resetIdleTimer();
     </script>
 
 </body>

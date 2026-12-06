@@ -90,3 +90,6 @@ def project_detail(request, project_slug):
 
 def about(request):
     return render(request, 'core/about.html')
+
+def flower(request):
+    return render(request, 'core/flower.html')

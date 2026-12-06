@@ -39,6 +39,9 @@
                 <a href="{% url 'about' %}" class="text-black dark:text-white font-semibold transition">About</a>
                 <a href="{% url 'index' %}#experience" class="hover:text-black dark:hover:text-white transition">Experience</a>
                 
+                <!-- Live Jakarta Time -->
+                <span id="jkt-clock" class="font-mono text-xs text-gray-400 dark:text-neutral-500 select-none">jkt --:--</span>
+
                 <!-- Theme Toggle Button (Desktop) -->
                 <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
                     <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -53,7 +56,9 @@
             </div>
 
             <!-- Mobile Controls -->
-            <div class="flex items-center space-x-2 md:hidden">
+            <div class="flex items-center space-x-2.5 md:hidden">
+                <span id="jkt-clock-mobile" class="font-mono text-xs text-gray-400 dark:text-neutral-500">jkt --:--</span>
+
                 <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300" aria-label="Toggle Dark Mode">
                     <svg class="hidden dark:block w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -85,9 +90,11 @@
         </div>
     </nav>
 
-    <!-- Main Content Split Layout -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-16">
-        <div class="flex flex-col md:flex-row justify-between items-start gap-10 sm:gap-16">
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-16 sm:space-y-24">
+        
+        <!-- Section 1: Profile Intro & Technical Grid -->
+        <section class="flex flex-col md:flex-row justify-between items-start gap-10 sm:gap-16 pb-16 border-b border-gray-200 dark:border-neutral-800">
             
             <!-- Left Side: Profile Intro & Resume Download -->
             <div class="w-full md:w-5/12 space-y-6 sm:space-y-8">
@@ -99,6 +106,10 @@
                         information_systems · web_builder · product_manager · database · marketing
                     </div>
                 </div>
+
+                <p class="font-mono text-xs sm:text-sm text-gray-800 dark:text-neutral-200 italic">
+                    "Building systems by profession, building connections by passion."
+                </p>
 
                 <p class="text-gray-600 dark:text-neutral-400 text-base sm:text-lg leading-relaxed">
                     Information Systems student at Universitas Indonesia. I focus on bridging software programming with platform structure design, transforming analytical blueprints into working digital modules. My academic track and organizational ventures span both system engineering and public marketing architectures.
@@ -115,11 +126,68 @@
                 </div>
             </div>
 
-            <!-- Right Side: Portrait Image & Technical Grid Table -->
+            <!-- Right Side: Pixelated Landscape Carousel & Technical Grid Table -->
             <div class="w-full md:w-7/12 space-y-8 sm:space-y-10">
-                <!-- Profile Image Frame -->
-                <div class="w-full h-52 sm:h-64 bg-gray-200 dark:bg-neutral-800 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm">
-                    <img src="{% static 'core/images/landscape_profile.jpeg' %}" alt="Arya Gilang Prasetya" class="w-full h-full object-cover">
+                
+                <!-- Landscape Profile Carousel (Pixelated Dithered + Tap for Color + Prev/Next) -->
+                <div class="space-y-2.5">
+                    <div id="profile-carousel-box" class="relative w-full h-56 sm:h-72 bg-neutral-900 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm cursor-pointer select-none">
+                        
+                        <!-- Slides Container -->
+                        <div id="profile-slides">
+                            <!-- Slide 0 -->
+                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-100 z-10"
+                                 data-src="{% static 'core/images/landscape_profile.jpeg' %}"
+                                 data-w="220" data-h="125">
+                                <canvas class="dither-canvas w-full h-full block"></canvas>
+                                <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Arya Gilang Prasetya 1">
+                            </div>
+
+                            <!-- Slide 1 -->
+                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none"
+                                 data-src="{% static 'core/images/landscape_profile1.jpeg' %}"
+                                 data-w="220" data-h="125">
+                                <canvas class="dither-canvas w-full h-full block"></canvas>
+                                <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Arya Gilang Prasetya 2">
+                            </div>
+
+                            <!-- Slide 2 -->
+                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none"
+                                 data-src="{% static 'core/images/landscape_profile2.jpeg' %}"
+                                 data-w="220" data-h="125">
+                                <canvas class="dither-canvas w-full h-full block"></canvas>
+                                <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Arya Gilang Prasetya 3">
+                            </div>
+
+                            <!-- Slide 3 -->
+                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none"
+                                 data-src="{% static 'core/images/landscape_profile3.jpeg' %}"
+                                 data-w="220" data-h="125">
+                                <canvas class="dither-canvas w-full h-full block"></canvas>
+                                <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Arya Gilang Prasetya 4">
+                            </div>
+                        </div>
+
+                        <!-- Tombol Prev (<) -->
+                        <button id="profile-prev-btn" type="button" aria-label="Previous photo"
+                            class="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-black/60 hover:bg-black text-white border border-white/20 w-8 h-8 rounded-full backdrop-blur-sm flex items-center justify-center font-mono font-bold text-xs transition cursor-pointer">
+                            &lt;
+                        </button>
+
+                        <!-- Tombol Next (>) -->
+                        <button id="profile-next-btn" type="button" aria-label="Next photo"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-black/60 hover:bg-black text-white border border-white/20 w-8 h-8 rounded-full backdrop-blur-sm flex items-center justify-center font-mono font-bold text-xs transition cursor-pointer">
+                            &gt;
+                        </button>
+
+                        <!-- Badge "tap for color" -->
+                        <span id="profile-photo-hint" class="absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-md bg-black/65 text-white/90 font-mono text-[11px] backdrop-blur-sm border border-white/15 pointer-events-none">
+                            tap for color
+                        </span>
+                    </div>
+
+                    <!-- Dots Indicator -->
+                    <div id="profile-carousel-dots" class="flex justify-center items-center gap-1.5"></div>
                 </div>
 
                 <!-- Skills Table -->
@@ -150,7 +218,167 @@
                 </div>
             </div>
 
-        </div>
+        </section>
+
+        <!-- Section 2: Recommending Right Now (Interactive Dithered Covers) -->
+        <section class="max-w-4xl space-y-12">
+            <!-- Header -->
+            <div class="space-y-1.5">
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
+                    <span class="text-green-600 dark:text-green-400">*</span>
+                    <span>Recommending right now</span>
+                </h2>
+                <p class="font-mono text-xs text-gray-500 dark:text-neutral-400">
+                    tap covers for colour
+                </p>
+            </div>
+
+            <!-- Featured Song -->
+            <div class="flex items-center gap-5 sm:gap-6">
+                <div class="dither-card relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none group"
+                     data-src="{% static 'core/music/mdb.jpg' %}"
+                     title="Tap cover for colour">
+                    <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                    <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Membasuh - Hindia, Rara Sekar">
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white leading-snug">Membasuh</h3>
+                    <p class="text-sm text-gray-600 dark:text-neutral-400">Hindia, Rara Sekar</p>
+                    <div class="pt-1.5">
+                        <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                            <span>listen on spotify</span>
+                            <span>&nearr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Albums Grid (8 Albums) -->
+            <div class="space-y-5">
+                <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
+                    <span class="text-green-600 dark:text-green-400">*</span>
+                    <span>Albums</span>
+                </h3>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-6">
+                    <!-- Album 1: Menari dengan Bayangan -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/mdb.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Menari dengan Bayangan">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Menari dengan Bayangan</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Hindia</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 2: Membangun & Menghancurkan -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/membangundanmenghancurkan.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Membangun & Menghancurkan">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Membangun &amp; Menghancurkan</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">.Feast</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 3: Manusia -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/manusia.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Manusia">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Manusia</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Tulus</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 4: So Realist -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/sorealist.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Sorealist">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">So Realist</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Reality Club</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 5: AM -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/Arctic_Monkeys_-_AM.png' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="AM">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">AM</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Arctic Monkeys</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 6: Cigarettes After Sex -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/cigsaftersex.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Cigarettes After Sex">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Cigarettes After Sex</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Cigarettes After Sex</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 7: Freudian -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/freudian.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Freudian">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Freudian</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Daniel Caesar</p>
+                        </div>
+                    </div>
+
+                    <!-- Album 8: Starboy -->
+                    <div class="space-y-2.5">
+                        <div class="dither-card relative aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 cursor-pointer select-none"
+                             data-src="{% static 'core/music/starboy.jpg' %}"
+                             title="Tap cover for colour">
+                            <canvas class="dither-canvas w-full h-full block transition-opacity duration-300"></canvas>
+                            <img class="color-img absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300" alt="Starboy">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate">Starboy</h4>
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">The Weeknd</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Simple Footer -->
@@ -160,6 +388,7 @@
 
     <!-- Scripts -->
     <script>
+        // 1. Dark Mode Toggle
         const themeToggles = document.querySelectorAll('.theme-toggle');
         themeToggles.forEach(toggle => {
             toggle.addEventListener('click', () => {
@@ -169,10 +398,205 @@
             });
         });
 
+        // 2. Mobile Menu Toggle
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');
         btn.addEventListener('click', () => {
             menu.classList.toggle('hidden');
+        });
+
+        // 3. Live Jakarta Time (WIB / UTC+7)
+        function updateJktClock() {
+            const now = new Date();
+            const timeStr = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).format(now);
+            const desktopClock = document.getElementById('jkt-clock');
+            const mobileClock = document.getElementById('jkt-clock-mobile');
+            if (desktopClock) desktopClock.textContent = `jkt ${timeStr}`;
+            if (mobileClock) mobileClock.textContent = `jkt ${timeStr}`;
+        }
+        updateJktClock();
+        setInterval(updateJktClock, 15000);
+
+        // 4. Floyd-Steinberg 1-Bit Dithering Helper (mendukung persegi maupun landscape)
+        function renderDithered(img, canvas, targetW = 96, targetH = 96) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+            canvas.style.imageRendering = 'pixelated';
+
+            const ctx = canvas.getContext('2d');
+            const targetRatio = targetW / targetH;
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+
+            let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+            if (imgRatio > targetRatio) {
+                sw = img.naturalHeight * targetRatio;
+                sx = (img.naturalWidth - sw) / 2;
+            } else {
+                sh = img.naturalWidth / targetRatio;
+                sy = (img.naturalHeight - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+            const imageData = ctx.getImageData(0, 0, targetW, targetH);
+            const data = imageData.data;
+            const totalPixels = targetW * targetH;
+            const gray = new Float32Array(totalPixels);
+
+            for (let i = 0; i < totalPixels; i++) {
+                const r = data[i * 4];
+                const g = data[i * 4 + 1];
+                const b = data[i * 4 + 2];
+                let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                lum = ((lum / 255 - 0.5) * 1.25 + 0.5) * 255;
+                gray[i] = Math.max(0, Math.min(255, lum));
+            }
+
+            for (let y = 0; y < targetH; y++) {
+                for (let x = 0; x < targetW; x++) {
+                    const idx = y * targetW + x;
+                    const oldPixel = gray[idx];
+                    const newPixel = oldPixel < 128 ? 10 : 242;
+                    const err = oldPixel - newPixel;
+                    gray[idx] = newPixel;
+
+                    if (x + 1 < targetW) gray[idx + 1] += err * 7 / 16;
+                    if (y + 1 < targetH) {
+                        if (x > 0) gray[idx + targetW - 1] += err * 3 / 16;
+                        gray[idx + targetW] += err * 5 / 16;
+                        if (x + 1 < targetW) gray[idx + targetW + 1] += err * 1 / 16;
+                    }
+                }
+            }
+
+            for (let i = 0; i < totalPixels; i++) {
+                const v = gray[i];
+                data[i * 4] = v;
+                data[i * 4 + 1] = v;
+                data[i * 4 + 2] = v;
+                data[i * 4 + 3] = 255;
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function initDitherElement(el) {
+            const src = el.dataset.src;
+            const targetW = parseInt(el.dataset.w || '96', 10);
+            const targetH = parseInt(el.dataset.h || '96', 10);
+            const canvas = el.querySelector('.dither-canvas');
+            const colorImg = el.querySelector('.color-img');
+
+            const loader = new Image();
+            loader.crossOrigin = 'anonymous';
+            loader.onload = () => {
+                colorImg.src = src;
+                renderDithered(loader, canvas, targetW, targetH);
+            };
+            loader.onerror = () => {
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.fillStyle = '#525252';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('NO IMAGE', targetW / 2, targetH / 2 + 3);
+            };
+            loader.src = src;
+        }
+
+        // 5. Inisialisasi Music & Album Cards
+        document.querySelectorAll('.dither-card').forEach(card => {
+            initDitherElement(card);
+            let isColored = false;
+            const colorImg = card.querySelector('.color-img');
+
+            card.addEventListener('click', () => {
+                isColored = !isColored;
+                colorImg.classList.toggle('opacity-100', isColored);
+                colorImg.classList.toggle('opacity-0', !isColored);
+            });
+        });
+
+        // 6. Landscape Profile Carousel (Pixelated + Tap for Color + Prev/Next)
+        const profileBox = document.getElementById('profile-carousel-box');
+        const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
+        const profilePrevBtn = document.getElementById('profile-prev-btn');
+        const profileNextBtn = document.getElementById('profile-next-btn');
+        const profileDotsContainer = document.getElementById('profile-carousel-dots');
+        const profileHint = document.getElementById('profile-photo-hint');
+
+        let profileIdx = 0;
+        let profileColored = false;
+
+        // Render dithered untuk semua 4 foto profil
+        profileSlides.forEach(slide => initDitherElement(slide));
+
+        // Buat dots indikator
+        profileSlides.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.ariaLabel = `Photo ${idx + 1}`;
+            dot.className = `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-5 bg-black dark:bg-white' : 'w-1.5 bg-gray-300 dark:bg-neutral-700'}`;
+            dot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showProfileSlide(idx);
+            });
+            profileDotsContainer.appendChild(dot);
+        });
+        const profileDots = Array.from(profileDotsContainer.children);
+
+        function updateProfileColorState() {
+            profileSlides.forEach(slide => {
+                const colorImg = slide.querySelector('.color-img');
+                colorImg.classList.toggle('opacity-100', profileColored);
+                colorImg.classList.toggle('opacity-0', !profileColored);
+            });
+            if (profileHint) {
+                profileHint.textContent = profileColored ? 'tap for dither' : 'tap for color';
+            }
+        }
+
+        function showProfileSlide(index) {
+            if (index < 0) profileIdx = profileSlides.length - 1;
+            else if (index >= profileSlides.length) profileIdx = 0;
+            else profileIdx = index;
+
+            profileSlides.forEach((slide, idx) => {
+                const active = idx === profileIdx;
+                slide.classList.toggle('opacity-100', active);
+                slide.classList.toggle('z-10', active);
+                slide.classList.toggle('opacity-0', !active);
+                slide.classList.toggle('pointer-events-none', !active);
+            });
+
+            profileDots.forEach((dot, idx) => {
+                dot.className = `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === profileIdx 
+                    ? 'w-5 bg-black dark:bg-white' 
+                    : 'w-1.5 bg-gray-300 dark:bg-neutral-700 hover:bg-gray-400 dark:hover:bg-neutral-500'
+                }`;
+            });
+        }
+
+        profilePrevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showProfileSlide(profileIdx - 1);
+        });
+
+        profileNextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showProfileSlide(profileIdx + 1);
+        });
+
+        profileBox.addEventListener('click', () => {
+            profileColored = !profileColored;
+            updateProfileColorState();
         });
     </script>
 

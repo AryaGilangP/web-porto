@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASCII Bouquet</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+</style>
+</head>
+<body>
+<a href="{% url 'index' %}" style="position:fixed;top:16px;left:16px;z-index:10;color:rgba(255,255,255,0.5);font-family:Consolas,monospace;font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,0.2);padding:6px 12px;border-radius:6px;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);transition:0.2s;" onmouseover="this.style.color='#fff';this.style.borderColor='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.5)';this.style.borderColor='rgba(255,255,255,0.2)'">&larr; back</a>
+<canvas id="c" role="img" aria-label="ASCII animation: a bouquet of colorful flowers grows, blooms, then turns into butterflies that fly away. Move the pointer to blow wind. Double-click or press R to replay."></canvas>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const off = document.createElement('canvas');
+const o = off.getContext('2d', { willReadFrequently: true });
+const gcv = document.createElement('canvas');
+const gctx = gcv.getContext('2d');
+const ccv = document.createElement('canvas');
+const ccx = ccv.getContext('2d');
+let cellImg;
+
+const RAMP = ' .,:;-~=+*xoO#%@';
+const SS = 2, N = 33, TAU = Math.PI * 2;
+const STOPS = [0, 0.3, 0.68, 1];
+const BUD = [[50, 110, 45], [95, 150, 70], [140, 180, 100], [175, 200, 140]];
+
+// petal gradient: center -> tip, plus accent
+const PAL = {
+  pink:   { s: [[150, 10, 80], [236, 72, 152], [250, 168, 205], [255, 238, 245]], a: [255, 235, 120] },
+  white:  { s: [[190, 50, 115], [250, 192, 216], [255, 244, 248], [255, 255, 255]], a: [170, 220, 255] },
+  tiger:  { s: [[170, 40, 0], [255, 110, 20], [255, 170, 60], [255, 215, 130]], a: [255, 245, 170] },
+  daisy:  { s: [[255, 210, 120], [255, 248, 230], [255, 255, 255], [255, 255, 255]], a: [255, 215, 80] },
+  sun:    { s: [[190, 80, 0], [255, 170, 20], [255, 215, 60], [255, 240, 150]], a: [255, 120, 40] },
+  cosmos: { s: [[110, 0, 80], [215, 40, 150], [255, 110, 195], [255, 185, 230]], a: [255, 230, 120] },
+  red:    { s: [[60, 0, 10], [200, 15, 30], [250, 60, 45], [255, 120, 80]], a: [255, 205, 70] },
+  purple: { s: [[40, 10, 90], [120, 55, 210], [175, 125, 255], [225, 205, 255]], a: [140, 255, 230] },
+  blue:   { s: [[20, 35, 120], [55, 110, 235], [115, 170, 255], [205, 228, 255]], a: [255, 230, 120] },
+  coral:  { s: [[170, 35, 45], [255, 105, 90], [255, 165, 135], [255, 222, 200]], a: [255, 240, 170] },
+  yellow: { s: [[180, 110, 0], [255, 200, 30], [255, 232, 90], [255, 250, 190]], a: [255, 140, 60] }
+};
+const TYPES = {
+  lily:  { pals: ['pink', 'white', 'tiger'], size: [8.5, 10] },
+  daisy: { pals: ['daisy', 'sun', 'cosmos'], size: [7, 8.5] },
+  poppy: { pals: ['red', 'purple', 'coral'], size: [7.5, 9] },
+  star:  { pals: ['purple', 'blue', 'cosmos'], size: [7, 8.5] },
+  ranun: { pals: ['coral', 'yellow', 'pink', 'red'], size: [6.5, 8] }
+};
+const MIX = ['lily', 'lily', 'lily', 'daisy', 'daisy', 'daisy', 'poppy', 'poppy', 'star', 'star', 'star', 'ranun', 'ranun', 'ranun'];
+
+// butterfly part per petal slot
+const SLOT = [
+  { body: true, L: 0.34, w: 0.06, a: -Math.PI / 2 },
+  { upper: true, mir: 1 },
+  { upper: false, mir: 1 },
+  { body: true, L: 0.62, w: 0.075, a: Math.PI / 2 },
+  { upper: false, mir: -1 },
+  { upper: true, mir: -1 }
+];
+
+let W, H, dpr, font, cw, ch, cols, rows, u, bx, by;
+let stems = [], skirt = [], sprigs = [], flowers = [], parts = [];
+let T_END = 0, seed = 11, wind = 0;
+let t0 = performance.now(), last = t0;
+let mx = -1e4, my = -1e4, mvx = 0, mvy = 0, mlt = 0;
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k * k * (3 - 2 * k);
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const backOut = k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const lerpAng = (a, b, k) => {
+  let d = (b - a) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return a + d * k;
+};
+function mulberry32(a) {
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function slotOf(rel) {
+  const a = ((rel % TAU) + TAU) % TAU;
+  if (a < 0.4 || a > TAU - 0.4) return 0;
+  if (Math.abs(a - Math.PI) < 0.4) return 3;
+  return a < Math.PI / 2 ? 1 : a < Math.PI ? 2 : a < 1.5 * Math.PI ? 4 : 5;
+}
+
+function makePetals(type, r) {
+  const ps = [];
+  const add = (rel, L, w, a, b, ruf, curl, delay, ring = 0) => ps.push({ rel, L, w, a, b, ruf, curl, delay, ring });
+  if (type === 'lily') {
+    const dl = [0, 0.8, 0.25, 1.05, 0.5, 1.3];
+    for (let i = 0; i < 6; i++) add(i * TAU / 6 + (r() - 0.5) * 0.22, (i % 2 ? 0.93 : 1) * (0.9 + r() * 0.2), i % 2 ? 0.25 : 0.2, 0.75, 1, 0.05, (i % 2 ? -1 : 1) * 0.1, dl[i]);
+  } else if (type === 'daisy') {
+    for (let i = 0; i < 14; i++) add(i * TAU / 14 + (r() - 0.5) * 0.08, 0.8 + r() * 0.1, 0.075, 0.5, 0.3, 0, (r() - 0.5) * 0.06, (i * 5 % 14) / 14 * 1.1);
+  } else if (type === 'poppy') {
+    for (let i = 0; i < 5; i++) add(i * TAU / 5 + (r() - 0.5) * 0.2, 0.75 + r() * 0.08, 0.45, 0.55, 0.5, 0.14, 0, i * 0.22);
+  } else if (type === 'star') {
+    for (let i = 0; i < 8; i++) add(i * TAU / 8 + (r() - 0.5) * 0.1, 0.88 + r() * 0.1, 0.15, 0.65, 0.7, 0.03, 0.04, (i % 2 ? 0.45 : 0) + (i >> 1) * 0.14);
+  } else {
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) add(i * TAU / 5 + k * 0.63 + (r() - 0.5) * 0.15, [0.72, 0.52, 0.32][k], [0.42, 0.38, 0.3][k], 0.55, 0.55, 0.06, 0, k * 0.4 + i * 0.1, k);
+  }
+  return ps;
+}
+
+// layout in u units from base
+function build() {
+  const r = mulberry32(seed);
+  stems = []; flowers = []; skirt = []; sprigs = [];
+  // 9 tall back, 5 short front
+  const specs = [];
+  for (let i = 0; i < 9; i++) {
+    const k = i / 8 * 2 - 1;
+    specs.push({ k, ang: k * 0.82 + (r() - 0.5) * 0.1, len: 60 - Math.abs(k) * 18 + (i % 2 ? -8 : 2) + (r() - 0.5) * 4, scale: 1 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const k = (i / 4 * 2 - 1) * 0.75;
+    specs.push({ k, ang: k * 0.85 + (r() - 0.5) * 0.12, len: 38 - Math.abs(k) * 6 + (r() - 0.5) * 6, scale: 0.85 });
+  }
+  const n = specs.length;
+  const types = MIX.slice().sort(() => r() - 0.5);
+  const rank = specs.map((s, i) => i).sort((a, b) => Math.abs(specs[a].ang) - Math.abs(specs[b].ang));
+  for (let i = 0; i < n; i++) {
+    const { k, ang, len, scale } = specs[i];
+    const dx = Math.sin(ang), dy = -Math.cos(ang), bend = (r() - 0.5) * 8;
+    const st = {
+      p0: { x: k * 2.6, y: 0 },
+      p1: { x: k * 0.4, y: -14 },
+      p2: { x: dx * len * 0.45 - dy * bend, y: -15 + dy * len * 0.45 + dx * bend },
+      p3: { x: dx * len, y: -15 + dy * len },
+      t0: 0.2 + rank.indexOf(i) * 0.15,
+      dur: 3.4 + r() * 0.8,
+      ph: r() * TAU, flex: 0.6 + Math.abs(k) * 0.7,
+      ox: 0, oy: 0, vx: 0, vy: 0,
+      leaves: []
+    };
+    const nl = 1 + (Math.abs(k) > 0.4 ? 1 : 0) + (r() < 0.5 ? 1 : 0);
+    for (let j = 0; j < nl; j++) {
+      st.leaves.push({
+        s: 0.3 + j * 0.17 + r() * 0.06, side: (j + i) % 2 ? 1 : -1,
+        len: 8 + r() * 5, wid: 1.5 + r() * 0.6, spread: 0.55 + r() * 0.3, tone: r()
+      });
+    }
+    stems.push(st);
+
+    const type = types[i], T = TYPES[type];
+    const pal = PAL[T.pals[Math.floor(r() * T.pals.length)]];
+    const petals = makePetals(type, r).map(p => {
+      const dark = p.ring * 0.22;
+      return {
+        ...p, slot: slotOf(p.rel), o: 0, curL: 1,
+        stops: pal.s.map(c => mix(c, pal.s[0], dark)),
+        pts: new Float32Array(N * 2),
+        frk: [0.2 + r() * 0.08, 0.3 + r() * 0.08, 0.4 + r() * 0.08].map(s => [s, (r() - 0.5) * 0.08])
+      };
+    });
+    const fOrder = petals.map((p, j) => j).sort((a, b) => petals[a].ring - petals[b].ring || petals[a].delay - petals[b].delay);
+    const bOrder = petals.map((p, j) => j).sort((a, b) => !!SLOT[petals[a].slot].body - !!SLOT[petals[b].slot].body);
+    flowers.push({
+      st, type, pal, petals, fOrder, bOrder,
+      size: lerp(T.size[0], T.size[1], r()) * 1.22 * scale,
+      sq: r() < 0.4 ? 1 : 0.72 + r() * 0.2,
+      seed: r() * 100, side: k === 0 ? (r() < 0.5 ? -1 : 1) : Math.sign(k),
+      tx: 0.2 + r() * 0.5, phase: 0, burst: false,
+      bloomDur: Math.max(...petals.map(p => p.delay)) + 1.3,
+      wing: { size: 1 + r() * 0.12, up: 0.95 + r() * 0.15, lo: 0.85 + r() * 0.25, tail: r() < 0.4 ? 0.7 : 0 }
+    });
+  }
+  for (let j = 0; j < 6; j++) {
+    const sd = j % 2 ? 1 : -1;
+    skirt.push({
+      ang: sd * (0.55 + Math.floor(j / 2) * 0.32) + (r() - 0.5) * 0.1,
+      len: 15 + r() * 8, wid: 2.3 + r() * 0.6, t0: 1.2 + j * 0.2, ph: r() * TAU, tone: r()
+    });
+  }
+  // baby's breath fillers
+  const FLORET = [[255, 255, 250], [215, 195, 255], [255, 170, 210], [255, 225, 120], [170, 200, 255]];
+  for (let j = 0; j < 10; j++) {
+    const a = (j % 2 ? 1 : -1) * (0.15 + (j >> 1) * 0.2 + r() * 0.1), len = 26 + r() * 20;
+    const tone = FLORET[Math.floor(r() * FLORET.length)];
+    const florets = Array.from({ length: 10 }, () => {
+      const fa = r() * TAU, fd = Math.sqrt(r()) * 5;
+      return { x: Math.cos(fa) * fd, y: Math.sin(fa) * fd * 0.8, r: 0.45 + r() * 0.35, ph: r() * TAU, col: r() < 0.7 ? tone : FLORET[0] };
+    });
+    sprigs.push({ ex: Math.sin(a) * len, ey: -14 - Math.cos(a) * len, cx: Math.sin(a) * len * 0.3, t0: 3.2 + j * 0.18, ph: r() * TAU, florets });
+  }
+  // bud, bloom, morph, flight times
+  flowers.forEach(f => {
+    const ge = f.st.t0 + f.st.dur;
+    f.budT = ge - 0.4;
+    f.bloomT = ge + 0.8 + r() * 0.8;
+  });
+  const bloomEnd = Math.max(...flowers.map(f => f.bloomT + f.bloomDur));
+  const mo = flowers.map((f, i) => i).sort(() => r() - 0.5);
+  flowers.forEach((f, i) => {
+    f.morphT = bloomEnd + 2.5 + mo.indexOf(i) * 0.3;
+    f.flyT = f.morphT + 2.3;
+  });
+  T_END = Math.max(...flowers.map(f => f.flyT)) + 6;
+}
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ch = Math.max(7, Math.round(Math.min(H / 88, W / 60)));
+  font = `${ch}px Consolas, "Courier New", monospace`;
+  ctx.font = font;
+  cw = ctx.measureText('M').width;
+  cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+  off.width = cols * SS; off.height = rows * SS;
+  ccv.width = cols; ccv.height = rows;
+  cellImg = ccx.createImageData(cols, rows);
+  gcv.width = Math.ceil(cols / 4); gcv.height = Math.ceil(rows / 4);
+  u = Math.min(H / 100, W / 92);
+  bx = W / 2; by = Math.min(H - u * 2, H / 2 + u * 48);
+}
+
+const px = p => ({ x: bx + p.x * u, y: by + p.y * u });
+
+function stemCtrl(st, t) {
+  const sw = Math.sin(t * 0.7 + st.ph) * 0.9;
+  return [st.p0, st.p1,
+    { x: st.p2.x + sw * 0.5 + st.ox * 0.5, y: st.p2.y + st.oy * 0.5 },
+    { x: st.p3.x + sw + st.ox, y: st.p3.y + st.oy }];
+}
+function bez(c, s) {
+  const a = 1 - s, b0 = a * a * a, b1 = 3 * a * a * s, b2 = 3 * a * s * s, b3 = s * s * s;
+  return { x: b0 * c[0].x + b1 * c[1].x + b2 * c[2].x + b3 * c[3].x, y: b0 * c[0].y + b1 * c[1].y + b2 * c[2].y + b3 * c[3].y };
+}
+function bezD(c, s) {
+  const a = 1 - s;
+  return {
+    x: 3 * a * a * (c[1].x - c[0].x) + 6 * a * s * (c[2].x - c[1].x) + 3 * s * s * (c[3].x - c[2].x),
+    y: 3 * a * a * (c[1].y - c[0].y) + 6 * a * s * (c[2].y - c[1].y) + 3 * s * s * (c[3].y - c[2].y)
+  };
+}
+const recede = t => ease(clamp((t - T_END) / 2.5));
+const stemG = (st, t) => ease(clamp((t - st.t0) / st.dur)) * (1 - recede(t));
+
+// wind gusts + pointer push, spring per stem
+function updateSprings(t, dt) {
+  wind = Math.sin(t * 0.6) + 0.5 * Math.sin(t * 1.37 + 1) + 0.25 * Math.sin(t * 2.9 + 2);
+  const R = 26 * u;
+  for (const st of stems) {
+    const tip = px({ x: st.p3.x + st.ox, y: st.p3.y + st.oy });
+    let tx = wind * 0.9 * st.flex, ty = 0;
+    const dx = tip.x - mx, dy = tip.y - my, dd = Math.hypot(dx, dy) || 1;
+    if (dd < R) {
+      const k = Math.pow(1 - dd / R, 2);
+      tx += dx / dd * k * 10 + mvx / u * 0.02 * k;
+      ty += dy / dd * k * 6 + mvy / u * 0.02 * k;
+    }
+    st.vx += ((tx - st.ox) * 28 - st.vx * 4.5) * dt;
+    st.vy += ((ty - st.oy) * 28 - st.vy * 4.5) * dt;
+    st.ox = clamp(st.ox + st.vx * dt, -14, 14);
+    st.oy = clamp(st.oy + st.vy * dt, -10, 10);
+  }
+}
+
+function emit(p) {
+  if (parts.length < 1100) parts.push(Object.assign({ drag: 0.97, grav: 0, tw: 0, ph: Math.random() * TAU, mote: false }, p, { max: p.life }));
+}
+
+function updateParts(t, dt) {
+  const want = Math.round(clamp(W * H / 16000, 25, 80));
+  let motes = 0;
+  for (const p of parts) if (p.mote) motes++;
+  for (; motes < want; motes++) {
+    emit({
+      x: rand(0, W), y: rand(0, H), vx: rand(-1.5, 1.5) * u, vy: rand(-3, -0.5) * u,
+      life: rand(5, 10), r: rand(0.35, 0.6) * u, tw: rand(1.5, 3.5), drag: 0.99, mote: true,
+      c: pick(['rgb(255,230,150)', 'rgb(200,255,170)', 'rgb(255,190,225)', 'rgb(190,210,255)'])
+    });
+  }
+  const R = 16 * u;
+  o.globalCompositeOperation = 'lighter';
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life -= dt;
+    if (p.life <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+    if (p.mote) p.vx += Math.sin(t * 0.8 + p.ph) * 3 * u * dt;
+    const dx = p.x - mx, dy = p.y - my, dd = Math.hypot(dx, dy) || 1;
+    if (dd < R) {
+      const k = 1 - dd / R;
+      p.vx += (dx / dd * 80 * u * k + mvx * 0.8 * k) * dt;
+      p.vy += (dy / dd * 80 * u * k + mvy * 0.8 * k) * dt;
+    }
+    const dr = Math.pow(p.drag, dt * 60);
+    p.vx *= dr; p.vy = p.vy * dr + p.grav * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    let a = Math.min(clamp((p.max - p.life) / 0.3), clamp(p.life / (p.max * 0.4)));
+    if (p.tw) a *= 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t * p.tw + p.ph), 4);
+    if (a <= 0.01) continue;
+    o.globalAlpha = a;
+    o.fillStyle = p.c;
+    o.beginPath(); o.arc(p.x, p.y, p.r, 0, TAU); o.fill();
+  }
+  o.globalAlpha = 1;
+  o.globalCompositeOperation = 'source-over';
+}
+
+function drawLeaf(x, y, a, L, w, tone) {
+  if (L < 0.5) return;
+  const bend = L * 0.25 * Math.cos(a);
+  o.save();
+  o.translate(x, y); o.rotate(a);
+  o.beginPath();
+  o.moveTo(0, 0);
+  o.bezierCurveTo(L * 0.3, -w, L * 0.7, -w * 0.8 + bend * 0.5, L, bend);
+  o.bezierCurveTo(L * 0.7, w * 0.8 + bend * 0.5, L * 0.3, w, 0, 0);
+  const g = o.createLinearGradient(0, 0, L, 0);
+  g.addColorStop(0, rgb(mix([20, 75, 40], [35, 80, 20], tone)));
+  g.addColorStop(0.5, rgb(mix([50, 150, 90], [90, 165, 45], tone)));
+  g.addColorStop(1, rgb(mix([110, 200, 140], [160, 210, 80], tone)));
+  o.fillStyle = g; o.fill();
+  o.beginPath();
+  o.moveTo(0, 0);
+  o.quadraticCurveTo(L * 0.5, bend * 0.3, L * 0.95, bend * 0.95);
+  o.strokeStyle = 'rgb(170,225,140)'; o.lineWidth = Math.max(1, w * 0.12);
+  o.stroke();
+  o.restore();
+}
+
+function drawStem(st, t) {
+  const g = stemG(st, t);
+  if (g <= 0) return;
+  const c = stemCtrl(st, t), M = 40;
+  let prev = px(bez(c, 0));
+  for (let j = 1; j <= M; j++) {
+    const s = g * j / M, p = px(bez(c, s));
+    o.strokeStyle = rgb(mix([35, 90, 35], [85, 155, 60], s));
+    o.lineWidth = lerp(1.5, 0.75, s) * u;
+    o.beginPath(); o.moveTo(prev.x, prev.y); o.lineTo(p.x, p.y); o.stroke();
+    prev = p;
+  }
+  // glowing growth tip
+  if (g < 0.99 && recede(t) === 0) {
+    o.fillStyle = 'rgb(220,255,190)';
+    o.beginPath(); o.arc(prev.x, prev.y, u * 0.8, 0, TAU); o.fill();
+    if (Math.random() < 0.5) {
+      emit({ x: prev.x, y: prev.y, vx: rand(-6, 6) * u, vy: rand(-10, -2) * u, life: rand(0.5, 1), r: 0.3 * u, drag: 0.95, c: pick(['rgb(210,255,170)', 'rgb(255,255,220)']) });
+    }
+  }
+  for (const l of st.leaves) {
+    if (g <= l.s) continue;
+    const lg = easeOut(clamp((g - l.s) / 0.22));
+    const p = px(bez(c, l.s)), d = bezD(c, l.s);
+    const a = Math.atan2(d.y, d.x) + l.side * l.spread + Math.sin(t * 1.3 + st.ph + l.s * 7) * 0.05 + wind * 0.04;
+    drawLeaf(p.x, p.y, a, l.len * u * lg, l.wid * u * lg, l.tone);
+  }
+}
+
+function drawSkirt(t) {
+  const base = px({ x: 0, y: -14 }), rc = 1 - recede(t);
+  for (const s of skirt) {
+    const lg = easeOut(clamp((t - s.t0) / 1.6)) * rc;
+    if (lg <= 0) continue;
+    const a = -Math.PI / 2 + s.ang + Math.sin(t * 0.9 + s.ph) * 0.03 + wind * 0.025;
+    drawLeaf(base.x, base.y, a, s.len * u * lg, s.wid * u * lg, s.tone);
+  }
+}
+
+function drawSprigs(t) {
+  const rc = 1 - recede(t), base = px({ x: 0, y: -14 });
+  for (const s of sprigs) {
+    const g = easeOut(clamp((t - s.t0) / 1.4)) * rc;
+    if (g <= 0) continue;
+    const sw = Math.sin(t * 0.8 + s.ph) * 0.8 + wind * 0.7;
+    const e = px({ x: lerp(0, s.ex + sw, g), y: lerp(-14, s.ey, g) });
+    const c = px({ x: s.cx * g, y: lerp(-14, s.ey, g * 0.5) });
+    o.strokeStyle = 'rgb(70,130,60)'; o.lineWidth = 0.35 * u;
+    o.beginPath(); o.moveTo(base.x, base.y); o.quadraticCurveTo(c.x, c.y, e.x, e.y); o.stroke();
+    const pop = easeOut(clamp((g - 0.7) / 0.3));
+    if (pop <= 0) continue;
+    for (const f of s.florets) {
+      const fx = e.x + f.x * u * pop, fy = e.y + f.y * u * pop;
+      o.strokeStyle = 'rgb(80,140,70)'; o.lineWidth = 0.18 * u;
+      o.beginPath(); o.moveTo(e.x, e.y); o.lineTo(fx, fy); o.stroke();
+      const tw = 0.75 + 0.25 * Math.sin(t * 2.2 + f.ph);
+      o.fillStyle = rgb(mix(f.col, [0, 0, 0], 1 - tw));
+      o.beginPath(); o.arc(fx, fy, f.r * u * pop, 0, TAU); o.fill();
+    }
+  }
+}
+
+function drawRibbon(t) {
+  const k = easeOut(clamp((t - 2.2) / 0.8)) * (1 - recede(t));
+  if (k <= 0) return;
+  const p = px({ x: 0, y: -13 });
+  o.save();
+  o.translate(p.x, p.y); o.scale(k * u, k * u);
+  o.fillStyle = 'rgb(225,70,140)';
+  o.fillRect(-3.6, -1.3, 7.2, 2.6);
+  o.fillStyle = 'rgb(245,130,180)';
+  for (const m of [-1, 1]) {
+    const fl = 1 + Math.sin(t * 2 + m) * 0.08;
+    o.beginPath(); o.ellipse(m * 2.3, -2, 2 * fl, 1.1, m * 0.5, 0, TAU); o.fill();
+    o.beginPath(); o.moveTo(0, 0); o.lineTo(m * 2.2 + Math.sin(t * 1.7 + m) * 0.4, 4.5); o.lineTo(m * 1, 4.8); o.closePath(); o.fill();
+  }
+  o.fillStyle = 'rgb(255,195,220)';
+  o.beginPath(); o.arc(0, -0.6, 0.95, 0, TAU); o.fill();
+  o.restore();
+}
+
+// N outline points, root to tip to root
+function petalPts(L, w, pa, pb, ruf, rph, curl, cx, cy, a, out) {
+  const ca = Math.cos(a), sa = Math.sin(a);
+  for (let j = 0; j < N; j++) {
+    const q = j / (N - 1), s = 1 - Math.abs(2 * q - 1), side = q < 0.5 ? 1 : -1;
+    let hw = w * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(s, pa))), pb);
+    if (ruf) hw *= 1 + ruf * Math.sin(s * 19 + rph) * s;
+    const x = s * L, y = side * hw + curl * s * s;
+    out[j * 2] = cx + x * ca - y * sa;
+    out[j * 2 + 1] = cy + x * sa + y * ca;
+  }
+}
+function wingPts(upper, R, wg, out) {
+  for (let j = 0; j < N; j++) {
+    const q = j / (N - 1), sn = Math.sin(Math.PI * q);
+    const th = upper ? lerp(-1.5, -0.1, q) : lerp(0.15, 1.6, q);
+    const r = upper
+      ? R * wg.up * Math.pow(sn, 0.42) * (1 - 0.22 * q)
+      : 0.8 * R * wg.lo * Math.pow(sn, 0.6) * (0.85 + 0.3 * q) * (1 + wg.tail * Math.exp(-Math.pow((q - 0.82) / 0.06, 2)));
+    out[j * 2] = r * Math.cos(th);
+    out[j * 2 + 1] = r * Math.sin(th) + (upper ? -0.12 * R : 0.02 * R);
+  }
+}
+// flatten along axis to fake tilt
+function squash(P, cx, cy, ca, sa, k) {
+  for (let j = 0; j < N; j++) {
+    const dx = P[j * 2] - cx, dy = P[j * 2 + 1] - cy;
+    const al = (dx * ca + dy * sa) * k, pe = -dx * sa + dy * ca;
+    P[j * 2] = cx + al * ca - pe * sa;
+    P[j * 2 + 1] = cy + al * sa + pe * ca;
+  }
+}
+
+const LOC = new Float32Array(N * 2);
+
+function flightPt(f, p) {
+  const tx = f.side * f.tx * W, ty = -(H + 40 * u);
+  const c1x = -f.side * 0.12 * W, c1y = -0.12 * H, c2x = tx * 0.4 + f.side * 0.25 * W, c2y = ty * 0.55;
+  const a = 1 - p, b1 = 3 * a * a * p, b2 = 3 * a * p * p, b3 = p * p * p;
+  return { x: b1 * c1x + b2 * c2x + b3 * tx, y: b1 * c1y + b2 * c2y + b3 * ty };
+}
+
+function fillPoly(pts) {
+  o.beginPath();
+  o.moveTo(pts[0], pts[1]);
+  for (let j = 1; j < N; j++) o.lineTo(pts[j * 2], pts[j * 2 + 1]);
+  o.closePath(); o.fill();
+}
+function dot(x, y, r, col) {
+  o.fillStyle = col;
+  o.beginPath(); o.arc(x, y, r, 0, TAU); o.fill();
+}
+
+// flower heart in local frame, axis +x
+function drawCenter(f, S, t) {
+  if (f.type === 'lily') {
+    o.lineWidth = S * 0.03;
+    for (let i = 0; i < 7; i++) {
+      const pistil = i === 6;
+      const a = (pistil ? 0.25 : Math.PI / 6 + i * Math.PI / 3) + Math.sin(t * 2 + i) * 0.06;
+      const L = S * (pistil ? 0.58 : 0.5), ex = Math.cos(a) * L, ey = Math.sin(a) * L;
+      o.strokeStyle = 'rgb(215,235,175)';
+      o.beginPath(); o.moveTo(0, 0); o.quadraticCurveTo(Math.cos(a + 0.25) * L * 0.55, Math.sin(a + 0.25) * L * 0.55, ex, ey); o.stroke();
+      o.fillStyle = pistil ? 'rgb(230,245,190)' : 'rgb(205,95,30)';
+      o.beginPath();
+      if (pistil) o.arc(ex, ey, S * 0.05, 0, TAU);
+      else o.ellipse(ex, ey, S * 0.09, S * 0.045, a + Math.PI / 2, 0, TAU);
+      o.fill();
+    }
+  } else if (f.type === 'daisy') {
+    const g = o.createRadialGradient(0, 0, 0, 0, 0, S * 0.2);
+    g.addColorStop(0, 'rgb(90,40,0)'); g.addColorStop(1, 'rgb(235,170,30)');
+    o.fillStyle = g;
+    o.beginPath(); o.arc(0, 0, S * 0.2, 0, TAU); o.fill();
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12 + t * 0.3;
+      dot(Math.cos(a) * S * 0.13, Math.sin(a) * S * 0.13, S * 0.028, 'rgb(255,225,100)');
+    }
+  } else if (f.type === 'poppy') {
+    dot(0, 0, S * 0.18, 'rgb(15,0,10)');
+    for (let i = 0; i < 18; i++) {
+      const a = i * TAU / 18 + Math.sin(t * 1.5 + i) * 0.05, rr = S * (0.15 + (i % 2) * 0.05);
+      dot(Math.cos(a) * rr, Math.sin(a) * rr, S * 0.022, 'rgb(255,215,90)');
+    }
+    dot(0, 0, S * 0.07, 'rgb(160,205,120)');
+  } else if (f.type === 'star') {
+    o.lineWidth = S * 0.02;
+    for (let i = 0; i < 14; i++) {
+      const a = i * TAU / 14 + Math.sin(t * 2.2 + i) * 0.08, L = S * (0.22 + (i % 3) * 0.04);
+      o.strokeStyle = 'rgb(240,235,200)';
+      o.beginPath(); o.moveTo(0, 0); o.lineTo(Math.cos(a) * L, Math.sin(a) * L); o.stroke();
+      dot(Math.cos(a) * L, Math.sin(a) * L, S * 0.025, 'rgb(255,245,150)');
+    }
+    dot(0, 0, S * 0.05, 'rgb(250,250,220)');
+  } else {
+    dot(0, 0, S * 0.08, 'rgb(120,180,90)');
+    dot(0, 0, S * 0.04, 'rgb(80,140,60)');
+  }
+}
+
+function drawButterflyMarks(f, x, y, ang, R, fl, alpha) {
+  const acc = rgb(f.pal.a), ant = rgb(mix(f.pal.s[2], [255, 255, 255], 0.5));
+  o.save();
+  o.translate(x, y); o.rotate(ang); o.globalAlpha = alpha;
+  o.fillStyle = rgb(mix(f.pal.s[0], [255, 255, 255], 0.3));
+  o.beginPath(); o.ellipse(0, -0.12 * R, 0.07 * R, 0.2 * R, 0, 0, TAU); o.fill();
+  o.beginPath(); o.ellipse(0, 0.28 * R, 0.06 * R, 0.32 * R, 0, 0, TAU); o.fill();
+  o.beginPath(); o.arc(0, -0.36 * R, 0.06 * R, 0, TAU); o.fill();
+  for (const m of [-1, 1]) {
+    o.fillStyle = 'rgb(25,0,15)';
+    o.beginPath(); o.ellipse(m * 0.42 * R * fl, -0.5 * R, 0.1 * R * fl + 0.01, 0.1 * R, 0, 0, TAU); o.fill();
+    o.beginPath(); o.ellipse(m * 0.36 * R * fl, 0.42 * R, 0.09 * R * fl + 0.01, 0.09 * R, 0, 0, TAU); o.fill();
+    o.fillStyle = acc;
+    o.beginPath(); o.ellipse(m * 0.36 * R * fl, 0.42 * R, 0.045 * R * fl + 0.01, 0.045 * R, 0, 0, TAU); o.fill();
+    for (const [dx, dy] of [[0.6, -0.36], [0.4, -0.62]]) {
+      o.beginPath(); o.ellipse(m * dx * R * fl, dy * R, 0.045 * R * fl + 0.01, 0.045 * R, 0, 0, TAU); o.fill();
+    }
+    o.strokeStyle = ant; o.lineWidth = 0.035 * R;
+    o.beginPath(); o.moveTo(0, -0.3 * R); o.quadraticCurveTo(m * 0.1 * R, -0.6 * R, m * 0.28 * R, -0.78 * R); o.stroke();
+    o.fillStyle = ant;
+    o.beginPath(); o.arc(m * 0.28 * R, -0.78 * R, 0.05 * R, 0, TAU); o.fill();
+  }
+  o.restore();
+}
+
+function burst(f, x, y, S) {
+  const tones = [rgb(f.pal.a), 'rgb(255,225,130)', 'rgb(255,255,240)', rgb(f.pal.s[2])];
+  for (let i = 0; i < 36; i++) {
+    const a = rand(0, TAU), sp = rand(12, 48) * u;
+    emit({ x: x + Math.cos(a) * S * 0.1, y: y + Math.sin(a) * S * 0.1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6 * u, life: rand(1.2, 2.6), r: rand(0.3, 0.5) * u, drag: 0.93, grav: 5 * u, c: pick(tones) });
+  }
+}
+
+function drawFlower(f, t, dt) {
+  const bg = easeOut(clamp((t - f.budT) / 1.3));
+  const fp = clamp((t - f.flyT) / 5.5);
+  if (bg <= 0 || fp >= 1) return;
+
+  const c = stemCtrl(f.st, t), g = stemG(f.st, t);
+  const d = bezD(c, g), tip = px(bez(c, g));
+  const axis = Math.atan2(d.y, d.x) + Math.sin(t * 1.1 + f.seed) * 0.06;
+  const S = f.size * u, P = f.petals.length;
+  const ca = Math.cos(axis), sa = Math.sin(axis);
+  const cx = tip.x + ca * S * 0.04, cy = tip.y + sa * S * 0.04;
+  const m = ease(clamp((t - f.morphT) / 1.8));
+  const tint = clamp((t - f.budT) / (f.bloomT - f.budT)) * 0.35;
+
+  dot(tip.x, tip.y, u * 0.9, 'rgb(70,140,55)');
+
+  // petals: bud -> open flower
+  let openSum = 0;
+  f.petals.forEach((p, i) => {
+    const k = clamp((t - f.bloomT - p.delay) / 1.3);
+    const oi = backOut(k), oc = ease(k);
+    p.o = oc; openSum += oc;
+    const breathe = 1 + 0.03 * Math.sin(t * 1.6 + f.seed + i * 0.9) * oc;
+    const L = Math.max(1, lerp(S * 0.7 * bg * (1 - p.ring * 0.15), S * p.L, oi) * breathe);
+    const w = lerp(Math.min(p.w, 0.11) * S * bg, S * p.w, oc);
+    const a = lerpAng(axis + (i / P - 0.5) * 0.2, axis + p.rel, oi);
+    petalPts(L, w, p.a, p.b, p.ruf * oc, t * 2 + i, p.curl * S * oc, cx, cy, a, p.pts);
+    if (f.sq < 1) squash(p.pts, cx, cy, ca, sa, lerp(1, f.sq, oc));
+    p.curL = L;
+  });
+  const openAvg = openSum / P;
+  if (!f.burst && openAvg > 0.97) { f.burst = true; burst(f, cx, cy, S); }
+
+  // morph toward butterfly
+  let gx = cx, gy = cy, R = S, ang = axis + Math.PI / 2, fl = 1;
+  if (m > 0) {
+    const hover = clamp((m - 0.55) / 0.45);
+    f.phase += dt * lerp(8, 15, clamp(fp * 3));
+    fl = 1 - hover * 0.82 * (0.5 - 0.5 * Math.cos(f.phase));
+    R = S * f.wing.size * (1 - 0.3 * fp);
+    let hd = axis;
+    if (fp > 0) {
+      const pp = Math.pow(fp, 1.5), q = Math.min(pp, 0.99);
+      const a = flightPt(f, pp), v0 = flightPt(f, q), v1 = flightPt(f, q + 0.01);
+      const vx = v1.x - v0.x, vy = v1.y - v0.y, vl = Math.hypot(vx, vy) || 1;
+      const wob = (Math.sin(fp * 16 + f.seed) * 2.6 + Math.sin(fp * 37 + f.seed * 2)) * u * clamp(fp * 4);
+      gx += a.x - vy / vl * wob; gy += a.y + vx / vl * wob;
+      hd = lerpAng(axis, Math.atan2(vy, vx), ease(clamp(fp * 3)));
+      if (Math.random() < 0.9) {
+        emit({ x: gx + rand(-0.3, 0.3) * R, y: gy + rand(-0.3, 0.3) * R, vx: rand(-4, 4) * u, vy: rand(0, 6) * u, life: rand(1, 2.2), r: rand(0.25, 0.4) * u, grav: 2 * u, c: pick([rgb(f.pal.a), rgb(f.pal.s[2]), 'rgb(255,255,240)']) });
+      }
+    }
+    gy -= Math.sin(f.phase) * 0.5 * u * hover;
+    hd += Math.sin(t * 2.3 + f.seed) * 0.12 * hover;
+    ang = hd + Math.PI / 2;
+    const cb = Math.cos(ang), sb = Math.sin(ang);
+    for (const p of f.petals) {
+      const sl = SLOT[p.slot];
+      if (sl.body) petalPts(sl.L * R, sl.w * R, 0.75, 1, 0, 0, 0, 0, 0, sl.a, LOC);
+      else wingPts(sl.upper, R, f.wing, LOC);
+      const sx = sl.body ? 1 : sl.mir * fl, Q = p.pts;
+      for (let j = 0; j < N; j++) {
+        const lx = LOC[j * 2] * sx, ly = LOC[j * 2 + 1];
+        Q[j * 2] = lerp(Q[j * 2], gx + lx * cb - ly * sb, m);
+        Q[j * 2 + 1] = lerp(Q[j * 2 + 1], gy + lx * sb + ly * cb, m);
+      }
+    }
+    if (m < 1) {
+      for (let s = 0; s < 3; s++) {
+        const p = pick(f.petals), j = Math.floor(Math.random() * N);
+        const x = p.pts[j * 2], y = p.pts[j * 2 + 1];
+        emit({ x, y, vx: (x - gx) * rand(0.5, 2), vy: (y - gy) * rand(0.5, 2), life: rand(0.6, 1.3), r: rand(0.25, 0.4) * u, drag: 0.94, c: pick([rgb(f.pal.a), rgb(p.stops[3]), 'rgb(255,255,255)']) });
+      }
+    }
+  }
+
+  const fx = lerp(cx, gx, m), fy = lerp(cy, gy, m);
+  for (const i of (m > 0.5 ? f.bOrder : f.fOrder)) {
+    const p = f.petals[i];
+    const grad = o.createRadialGradient(fx, fy, 0, fx, fy, Math.max(1, lerp(p.curL, R, m)));
+    for (let j = 0; j < 4; j++) {
+      let col = mix(mix(BUD[j], p.stops[j], tint), p.stops[j], p.o);
+      if (m > 0) col = mix(col, f.pal.a, 0.28 * m * (0.5 + 0.5 * Math.sin(t * 3 + f.seed + j * 1.3)));
+      grad.addColorStop(STOPS[j], rgb(col));
+    }
+    o.fillStyle = grad;
+    fillPoly(p.pts);
+  }
+
+  // heart + lily freckles
+  const ha = clamp(openAvg * 1.5 - 0.5) * clamp(1 - m * 2.5);
+  if (ha > 0) {
+    o.save();
+    o.translate(cx, cy); o.rotate(axis); o.scale(lerp(1, f.sq, openAvg), 1);
+    o.globalAlpha = ha;
+    if (f.type === 'lily') {
+      for (const p of f.petals) for (const [s, jo] of p.frk) {
+        const r = p.curL * s;
+        dot(Math.cos(p.rel + jo) * r, Math.sin(p.rel + jo) * r, u * 0.28, rgb(mix(f.pal.s[0], [0, 0, 0], 0.4)));
+      }
+    }
+    drawCenter(f, S, t);
+    o.restore();
+  }
+  if (m > 0.8) drawButterflyMarks(f, gx, gy, ang, R, fl, clamp((m - 0.8) / 0.2));
+}
+
+function draw(t, dt) {
+  o.setTransform(1, 0, 0, 1, 0, 0);
+  o.globalAlpha = 1;
+  o.fillStyle = '#000';
+  o.fillRect(0, 0, off.width, off.height);
+  o.setTransform(off.width / W, 0, 0, off.height / H, 0, 0);
+  o.lineCap = 'round'; o.lineJoin = 'round';
+  updateSprings(t, dt);
+  drawSkirt(t);
+  drawSprigs(t);
+  for (const st of stems) drawStem(st, t);
+  drawRibbon(t);
+  for (const f of flowers) drawFlower(f, t, dt);
+  updateParts(t, dt);
+}
+
+// vector frame -> ASCII cells
+function render(t) {
+  const img = o.getImageData(0, 0, off.width, off.height).data;
+  const ow = off.width, n = SS * SS, groups = new Map(), gd = cellImg.data;
+  gd.fill(0);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      let r = 0, g = 0, b = 0;
+      for (let sy = 0; sy < SS; sy++) {
+        let i = ((y * SS + sy) * ow + x * SS) * 4;
+        for (let sx = 0; sx < SS; sx++, i += 4) { r += img[i]; g += img[i + 1]; b += img[i + 2]; }
+      }
+      r /= n; g /= n; b /= n;
+      let lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      if (lum < 0.035) continue;
+      lum *= 1 + 0.08 * Math.sin(t * 2.4 + x * 0.23 + y * 0.41);
+      const ci = Math.min(RAMP.length - 1, 1 + Math.floor(Math.pow(clamp(lum), 0.8) * (RAMP.length - 1)));
+      const k = Math.min(1, 0.55 + lum * 0.9) * 255 / Math.max(r, g, b);
+      const key = ((r * k) >> 4) << 8 | ((g * k) >> 4) << 4 | ((b * k) >> 4);
+      let arr = groups.get(key);
+      if (!arr) groups.set(key, arr = []);
+      arr.push(x, y, ci);
+      const gi = (y * cols + x) * 4;
+      gd[gi] = r; gd[gi + 1] = g; gd[gi + 2] = b; gd[gi + 3] = 255;
+    }
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = font;
+  ctx.textBaseline = 'top';
+  // batch same-color row runs per fillText
+  for (const [key, arr] of groups) {
+    ctx.fillStyle = `rgb(${((key >> 8) << 4) + 8},${((key >> 4 & 15) << 4) + 8},${((key & 15) << 4) + 8})`;
+    let s = '', sx = 0, py = -1, lx = -9;
+    for (let i = 0; i < arr.length; i += 3) {
+      const x = arr[i], y = arr[i + 1];
+      if (y === py && x - lx <= 3) s += ' '.repeat(x - lx - 1) + RAMP[arr[i + 2]];
+      else {
+        if (s) ctx.fillText(s, sx * cw, py * ch);
+        s = RAMP[arr[i + 2]]; sx = x; py = y;
+      }
+      lx = x;
+    }
+    if (s) ctx.fillText(s, sx * cw, py * ch);
+  }
+  // phosphor glow from cell colors
+  ccx.putImageData(cellImg, 0, 0);
+  gctx.clearRect(0, 0, gcv.width, gcv.height);
+  gctx.drawImage(ccv, 0, 0, gcv.width, gcv.height);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.32;
+  ctx.drawImage(gcv, 0, 0, W, H);
+}
+
+function restart(now = performance.now(), next = false) {
+  if (next) seed++;
+  build();
+  parts = [];
+  t0 = now;
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  let t = (now - t0) / 1000;
+  if (t > T_END + 3.3) { restart(now, true); t = 0; }
+  mvx *= 0.9; mvy *= 0.9;
+  draw(t, dt);
+  render(t);
+  requestAnimationFrame(frame);
+}
+
+addEventListener('pointermove', e => {
+  const now = performance.now(), dtm = Math.max(4, now - mlt) / 1000;
+  if (mx > -1e3) {
+    mvx = lerp(mvx, (e.clientX - mx) / dtm, 0.3);
+    mvy = lerp(mvy, (e.clientY - my) / dtm, 0.3);
+  }
+  mx = e.clientX; my = e.clientY; mlt = now;
+});
+document.addEventListener('pointerleave', () => { mx = my = -1e4; });
+addEventListener('pointerup', e => { if (e.pointerType === 'touch') mx = my = -1e4; });
+addEventListener('resize', resize);
+cv.addEventListener('dblclick', () => restart(performance.now(), true));
+addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') restart(performance.now(), true); });
+resize();
+build();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
