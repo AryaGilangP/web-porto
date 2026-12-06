@@ -453,44 +453,63 @@
         </section>
 
         <!-- 4. Contact Section (#contact) -->
-        <section id="contact" class="py-16 sm:py-20 min-h-[50vh] flex flex-col justify-center">
-            <div class="max-w-2xl mx-auto text-center space-y-5 sm:space-y-6">
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Let's connect.</h2>
-                
-                <p class="font-mono text-sm text-gray-800 dark:text-neutral-200 italic py-2">
-                    "Building systems by profession, building connections by passion."
-                </p>
-                <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row flex-wrap justify-center items-stretch sm:items-center gap-3 sm:gap-4">
-                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aryagilang05@gmail.com" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        class="bg-black dark:bg-white text-white dark:text-black font-medium px-6 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition tracking-wide text-sm">
-                        aryagilang05@gmail.com
-                    </a>
-                    <a href="https://www.linkedin.com/in/arya-gilang-p/" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        LinkedIn
-                    </a>
-                    <a href="https://github.com/AryaGilangP" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        GitHub Profile
-                    </a>
-                    <a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        CSUI GitLab
-                    </a>
-                    <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4?si=MBrQeK-fQcmvm3MaDGcWaA&utm_source=copy-link&sci=spotify%3Acard-config%3A2eo9S2bNYEUCpLUQYKqCEz" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        Spotify
-                    </a>
-                    <a href="https://boxd.it/cZfa7" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        LetterBoxd
-                    </a>
-                    <a href="https://myanimelist.net/profile/RizzNoLimit" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        MyAnimeList
-                    </a>
-                    <a href="https://www.goodreads.com/friend/i?invite_token=NDFkM2YyNTQtY2EzOS00MWEzLTkzYzQtNzk5ZTg5NDdiNTAz" target="_blank" class="border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 font-medium px-6 py-3 rounded-md hover:bg-gray-50 dark:hover:bg-neutral-800 transition text-sm">
-                        GoodReads
-                    </a>
-                </div>
-            </div>
-        </section>
+<section id="contact" class="py-16 sm:py-20 min-h-[50vh] flex flex-col justify-center">
+    <div class="max-w-2xl mx-auto text-center space-y-6 sm:space-y-7">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Let's connect.</h2>
+        
+        <p class="font-mono text-sm text-gray-800 dark:text-neutral-200 italic py-1">
+            "Building systems by profession, building connections by passion."
+        </p>
+
+        <!-- Primary Action: Email (Tetap Teks) -->
+        <div>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aryagilang05@gmail.com" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-block bg-black dark:bg-white text-white dark:text-black font-medium px-6 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition tracking-wide text-sm shadow-sm">
+                aryagilang05@gmail.com
+            </a>
+        </div>
+
+        <!-- Social Media Icons (PNG) -->
+        <div class="pt-2 flex flex-wrap justify-center items-center gap-3 sm:gap-3.5">
+            <a href="https://www.linkedin.com/in/arya-gilang-p/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/linkedin.png' %}" alt="LinkedIn" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://github.com/AryaGilangP" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/github.png' %}" alt="GitHub" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" rel="noopener noreferrer" title="CSUI GitLab" aria-label="CSUI GitLab"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/gitlab.png' %}" alt="CSUI GitLab" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4?si=MBrQeK-fQcmvm3MaDGcWaA&utm_source=copy-link&sci=spotify%3Acard-config%3A2eo9S2bNYEUCpLUQYKqCEz" target="_blank" rel="noopener noreferrer" title="Spotify" aria-label="Spotify"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/spotify.png' %}" alt="Spotify" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://boxd.it/cZfa7" target="_blank" rel="noopener noreferrer" title="Letterboxd" aria-label="Letterboxd"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/letterboxd.png' %}" alt="Letterboxd" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://myanimelist.net/profile/RizzNoLimit" target="_blank" rel="noopener noreferrer" title="MyAnimeList" aria-label="MyAnimeList"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/myanimelist.png' %}" alt="MyAnimeList" class="w-6 h-6 object-contain rounded">
+            </a>
+
+            <a href="https://www.goodreads.com/friend/i?invite_token=NDFkM2YyNTQtY2EzOS00MWEzLTkzYzQtNzk5ZTg5NDdiNTAz" target="_blank" rel="noopener noreferrer" title="Goodreads" aria-label="Goodreads"
+               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                <img src="{% static 'core/icons/goodreads.png' %}" alt="Goodreads" class="w-6 h-6 object-contain rounded">
+            </a>
+        </div>
+    </div>
+</section>
 
     </main>
 
@@ -500,7 +519,7 @@
         
         <!-- Reaction Bar -->
         <div class="flex flex-wrap items-center justify-center gap-2.5 font-mono text-xs">
-            <span class="text-gray-400 dark:text-neutral-500 mr-1">vibe_check:</span>
+            <span class="text-gray-400 dark:text-neutral-500 mr-1">reaction?</span>
             
             {% for r in reactions %}
             <button type="button"
