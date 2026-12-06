@@ -2,11 +2,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+    @keyframes zeroGravityFloat {
+        0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+        33% {
+            transform: translateY(-12px) rotate(4deg);
+        }
+        66% {
+            transform: translateY(8px) rotate(-4deg);
+        }
+    }
+
+    .floating-icon {
+        animation: zeroGravityFloat var(--float-dur, 6s) ease-in-out infinite;
+        animation-delay: var(--float-delay, 0s);
+    }
+
+    /* Pause floating saat di-hover agar gampang diklik */
+    .floating-icon:hover {
+        animation-play-state: paused;
+    }
+
+    @keyframes iconPopSpin {
+        0% { transform: scale(1) rotate(0deg); }
+        40% { transform: scale(1.45) rotate(16deg); }
+        70% { transform: scale(0.9) rotate(-8deg); }
+        100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .icon-clicked {
+        animation: iconPopSpin 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Me | Arya Gilang Prasetya</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000000'/><text x='50' y='67' font-family='Arial, sans-serif' font-size='48' font-weight='bold' fill='%23ffffff' text-anchor='middle'>AG</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>About Me!</title>
+<link rel="icon" type="image/jpeg" href="{% static 'core/images/gojo.jpeg' %}">    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -24,8 +57,12 @@
     <nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center">
             <!-- Brand / Logo -->
-            <a href="{% url 'index' %}" class="flex items-center space-x-3 shrink-0">
-                <div class="bg-black dark:bg-white text-white dark:text-black font-bold p-2 text-sm uppercase tracking-wider rounded shrink-0 transition-colors">AG</div>
+            <a href="{% url 'index' %}" class="flex items-center space-x-3 shrink-0 group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-700 shrink-0 shadow-sm">
+                    <img src="{% static 'core/images/gojo.jpeg' %}" 
+                        alt="Arya Gilang P." 
+                        class="w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-300">
+                </div>
                 <div>
                     <span class="font-bold block text-base sm:text-lg leading-tight">Arya Gilang Prasetya</span>
                     <span class="hidden sm:inline-block text-xs text-gray-500 dark:text-neutral-400 border border-gray-300 dark:border-neutral-700 rounded px-1.5 py-0.5 bg-white dark:bg-neutral-900 mt-0.5">Information Systems Student</span>
@@ -96,7 +133,7 @@
             <div class="w-full md:w-5/12 space-y-6 sm:space-y-8">
                 <div class="space-y-4">
                     <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
-                        Arya Gilang<br>Prasetya
+                        Arya Gilang P.    
                     </h1>
                     <div class="inline-block text-xs font-mono text-gray-500 dark:text-neutral-400 border border-gray-200 dark:border-neutral-800 rounded bg-white dark:bg-neutral-900 px-2.5 py-1.5 leading-relaxed">
                         information_systems · web_builder · product_manager · database · marketing
@@ -113,7 +150,7 @@
 
                 <div class="pt-1 sm:pt-2">
                     <a href="{% static 'core/arya_gilang_cv.pdf' %}" 
-                       download="Arya_Gilang_Prasetya_CV.pdf" 
+                       download="Arya_Gilang_P.    _CV.pdf" 
                        target="_blank"
                        class="inline-flex items-center justify-center space-x-2 w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black font-mono text-sm px-5 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition shadow-sm">
                         <span>resume.pdf</span>
@@ -133,22 +170,22 @@
                         <div id="profile-slides">
                             <!-- Slide 0 -->
                             <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-100 z-10">
-                                <img src="{% static 'core/images/landscape_profile.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang Prasetya 1">
+                                <img src="{% static 'core/images/landscape_profile.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P.     1">
                             </div>
 
                             <!-- Slide 1 -->
                             <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile1.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang Prasetya 2">
+                                <img src="{% static 'core/images/landscape_profile1.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P.     2">
                             </div>
 
                             <!-- Slide 2 -->
                             <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile2.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang Prasetya 3">
+                                <img src="{% static 'core/images/landscape_profile2.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P.     3">
                             </div>
 
                             <!-- Slide 3 -->
                             <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile3.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang Prasetya 4">
+                                <img src="{% static 'core/images/landscape_profile3.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P.     4">
                             </div>
                         </div>
 
@@ -186,7 +223,7 @@
                     <!-- Software Row -->
                     <div class="py-4 flex flex-col sm:flex-row items-start gap-2 sm:gap-12">
                         <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-xs w-28 shrink-0 pt-0.5">Software</span>
-                        <span class="text-gray-800 dark:text-neutral-200 leading-relaxed text-xs sm:text-sm">Google Workspace, Microsoft Workspace, Docker, DBeaver, Figma</span>
+                        <span class="text-gray-800 dark:text-neutral-200 leading-relaxed text-xs sm:text-sm">Google Workspace, Microsoft Workspace, Docker, DBeaver, Figma, and many more!</span>
                     </div>
 
                     <!-- Language Row -->
@@ -196,44 +233,213 @@
                     </div>
                 </div>
             </div>
-
         </section>
+        <!-- Section 1.5: Floating Software Void Space -->
+<section class="relative w-full max-w-4xl mx-auto h-[240px] sm:h-[270px] !mt-6 sm:!mt-10 overflow-hidden select-none">
+    
+    <!-- Subtle Hint & Toast Label di Tengah -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
+        <span class="font-mono text-[11px] uppercase tracking-widest text-gray-300 dark:text-neutral-700">
+            software_stack · tap and click!
+        </span>
+        <span id="floating-tool-toast" class="mt-2 font-mono text-xs text-green-600 dark:text-green-400 opacity-0 transition-opacity duration-300">
+            &nbsp;
+        </span>
+    </div>
 
-        <!-- Section 2: Recommending Right Now -->
+    <!-- 1. Figma -->
+    <button type="button" data-tool="Figma · UI/UX & Prototyping"
+        class="floating-icon group absolute top-[6%] left-[4%] sm:left-[8%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6s; --float-delay: 0s;">
+        <img src="{% static 'core/software/Figma-logo.svg.png' %}" alt="Figma"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 2. VS Code -->
+    <button type="button" data-tool="VS Code · Code Editor"
+        class="floating-icon group absolute top-[4%] left-[31%] sm:left-[33%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.4s; --float-delay: -1.2s;">
+        <img src="{% static 'core/software/Visual_Studio_Code_1.35_icon.svg.png' %}" alt="VS Code"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 3. Docker -->
+    <button type="button" data-tool="Docker · Containerization"
+        class="floating-icon group absolute top-[5%] right-[29%] sm:right-[32%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6.7s; --float-delay: -2.4s;">
+        <img src="{% static 'core/software/Docker.png' %}" alt="Docker"
+             class="w-12 h-12 sm:w-16 sm:h-16 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 4. PostgreSQL -->
+    <button type="button" data-tool="PostgreSQL · Relational Database"
+        class="floating-icon group absolute top-[8%] right-[4%] sm:right-[8%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.9s; --float-delay: -0.7s;">
+        <img src="{% static 'core/software/Logo_PostgreSQL.png' %}" alt="PostgreSQL"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 5. DBeaver -->
+    <button type="button" data-tool="DBeaver · Database Client"
+        class="floating-icon group absolute top-[38%] left-[1%] sm:left-[3%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6.3s; --float-delay: -3.1s;">
+        <img src="{% static 'core/software/DBeaver.png' %}" alt="DBeaver"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 6. Git -->
+    <button type="button" data-tool="Git · Version Control"
+        class="floating-icon group absolute top-[36%] left-[19%] sm:left-[22%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.1s; --float-delay: -1.8s;">
+        <img src="{% static 'core/software/Git_icon.svg.png' %}" alt="Git"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 7. Larksuite -->
+    <button type="button" data-tool="Larksuite · Agile & Product Collaboration"
+        class="floating-icon group absolute top-[36%] right-[18%] sm:right-[21%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6.5s; --float-delay: -2.9s;">
+        <img src="{% static 'core/software/lark.png' %}" alt="Larksuite"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 8. Notion -->
+    <button type="button" data-tool="Notion · Documentation & Notes"
+        class="floating-icon group absolute top-[39%] right-[1%] sm:right-[3%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.6s; --float-delay: -4.2s;">
+        <img src="{% static 'core/software/Notion_app_logo.png' %}" alt="Notion"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain rounded opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 9. Google Docs -->
+    <button type="button" data-tool="Google Docs · PRDs & Reports"
+        class="floating-icon group absolute bottom-[6%] left-[5%] sm:left-[10%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6.9s; --float-delay: -1.4s;">
+        <img src="{% static 'core/software/GDocs.png' %}" alt="Google Docs"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 10. Google Sheets -->
+    <button type="button" data-tool="Google Sheets · Data & Tracking"
+        class="floating-icon group absolute bottom-[4%] left-[32%] sm:left-[34%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.7s; --float-delay: -3.6s;">
+        <img src="{% static 'core/software/Google_Sheets_2020_Logo.svg.png' %}" alt="Google Sheets"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 11. Google Drive -->
+    <button type="button" data-tool="Google Drive · Cloud Storage"
+        class="floating-icon group absolute bottom-[5%] right-[30%] sm:right-[33%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 6.2s; --float-delay: -2.1s;">
+        <img src="{% static 'core/software/Google_Drive_Logo_05.2026.png' %}" alt="Google Drive"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+
+    <!-- 12. Microsoft Workspace -->
+    <button type="button" data-tool="Microsoft Office · Excel & Productivity"
+        class="floating-icon group absolute bottom-[7%] right-[5%] sm:right-[10%] p-2 focus:outline-none cursor-pointer"
+        style="--float-dur: 7.3s; --float-delay: -0.5s;">
+        <img src="{% static 'core/software/Microsoft_logo.svg.png' %}" alt="Microsoft"
+             class="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-75 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300">
+    </button>
+</section>
+
+        <!-- Featured Songs Grid (Nyamping ke Kanan) -->
         <section class="max-w-4xl space-y-12">
-            <!-- Header -->
-            <div class="space-y-1.5">
-                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
-                    <span class="text-green-600 dark:text-green-400">*</span>
-                    <span>Recommending right now</span>
-                </h2>
-            </div>
+<!-- Header -->
+        <div class="space-y-1.5">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
+            <span class="text-green-600 dark:text-green-400">*</span>
+            <span>on repeat right now!</span>
+            </h2>
+        </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+    <!-- Song 1: Membasuh -->
+    <div class="flex items-center gap-4 sm:gap-5">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
+            <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="Membasuh - Hindia, Rara Sekar">
+        </div>
 
-            <!-- Featured Song -->
-            <div class="flex items-center gap-5 sm:gap-6">
-                <div class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
-                    <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="Membasuh - Hindia, Rara Sekar">
-                </div>
-
-                <div class="space-y-1.5">
-                    <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white leading-snug">Membasuh</h3>
-                    <p class="text-sm text-gray-600 dark:text-neutral-400">Hindia, Rara Sekar</p>
-                    <div class="pt-1.5">
-                        <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4" target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                            <span>listen on spotify</span>
-                            <span>&nearr;</span>
-                        </a>
-                    </div>
-                </div>
+        <div class="space-y-1 min-w-0">
+            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Membasuh</h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">Hindia, Rara Sekar</p>
+            <div class="pt-1">
+                <a href="https://open.spotify.com/search/Membasuh%20Hindia%20Rara%20Sekar" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    <span>listen on spotify</span>
+                    <span>&nearr;</span>
+                </a>
             </div>
+        </div>
+    </div>
+
+    <!-- Song 2: Langitruntuh -->
+    <div class="flex items-center gap-4 sm:gap-5">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
+            <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover" alt="Langitruntuh - .Feast">
+        </div>
+
+        <div class="space-y-1 min-w-0">
+            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Langitruntuh</h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">.Feast</p>
+            <div class="pt-1">
+                <a href="https://open.spotify.com/search/Langitruntuh%20Feast" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    <span>listen on spotify</span>
+                    <span>&nearr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Song 3: Hong Kong -->
+    <div class="flex items-center gap-4 sm:gap-5">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
+            <img src="{% static 'core/music/HongKong.jpeg' %}" class="w-full h-full object-cover" alt="Hong Kong - The Weeknd">
+        </div>
+
+        <div class="space-y-1 min-w-0">
+            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Hong Kong (feat. 王菲季候風)</h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">The Weeknd</p>
+            <div class="pt-1">
+                <a href="https://open.spotify.com/track/2KSPGgMz3fdWRGSiinMSSh" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    <span>listen on spotify</span>
+                    <span>&nearr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Song 4: Hanya Untuk-Mu -->
+    <div class="flex items-center gap-4 sm:gap-5">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
+            <img src="{% static 'core/music/HanyaUntukMu.jpeg' %}" class="w-full h-full object-cover" alt="Hanya Untuk-Mu - Ten 2 Five">
+        </div>
+
+        <div class="space-y-1 min-w-0">
+            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Hanya Untuk-Mu</h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">Ten 2 Five</p>
+            <div class="pt-1">
+                <a href="https://open.spotify.com/search/Hanya%20Untuk-Mu%20Ten%202%20Five" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    <span>listen on spotify</span>
+                    <span>&nearr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
             <!-- Albums Grid (8 Albums) -->
             <div class="space-y-5">
                 <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
                     <span class="text-green-600 dark:text-green-400">*</span>
-                    <span>Albums</span>
+                    <span>some of my favorite albums</span>
                 </h3>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-6">
@@ -332,33 +538,50 @@
 
     <!-- Simple Footer -->
     <footer class="border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-8 px-4 text-center text-xs font-mono text-gray-400 dark:text-neutral-500 transition-colors duration-300">
-        &copy; 2026 Arya Gilang Prasetya. All rights reserved.
+        &copy; 2026 Arya Gilang P.     All rights reserved.
     </footer>
 
     <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
-    <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
-        <div id="idle-modal-card" class="max-w-lg w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-8 sm:p-10 text-center shadow-2xl transform scale-95 transition-transform duration-500 space-y-5">
+<div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
+    <div id="idle-modal-card" class="relative overflow-hidden max-w-xl w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl transform scale-95 transition-transform duration-500">
+        
+        <!-- Full Left Blended Album Art (Nicole - NIKI) -->
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 sm:w-1/2 overflow-hidden select-none">
+            <img src="{% static 'core/music/nicole.png' %}" 
+                 alt="Nicole - NIKI" 
+                 class="w-full h-full object-cover object-center opacity-55 dark:opacity-50"
+                 style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%);">
+            <!-- Smooth gradient blend ke warna card (Light & Dark mode) -->
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-white dark:via-neutral-900/30 dark:to-neutral-900"></div>
+        </div>
+
+        <!-- Foreground Interactive Content -->
+        <div class="relative z-10 py-10 px-6 sm:py-12 sm:px-10 text-center space-y-5">
             <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
-                <span class="h-2 w-2 rounded-full bg-green-500 animate-ping"></span>
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
                 <span>idle_detected</span>
             </div>
 
-            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug">
+            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug drop-shadow-sm">
                 "hey, are you still there?"
             </h3>
 
-            <p class="font-mono text-xs sm:text-sm text-gray-500 dark:text-neutral-400">
+            <p class="font-mono text-xs sm:text-sm text-gray-600 dark:text-neutral-300">
                 — Backburner, NIKI
             </p>
 
             <div class="pt-2">
-                <button id="idle-close-btn" type="button" class="px-5 py-2 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs hover:bg-gray-800 dark:hover:bg-neutral-200 transition cursor-pointer">
+                <button id="idle-close-btn" type="button" class="px-5 py-2.5 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs font-medium hover:bg-gray-800 dark:hover:bg-neutral-200 active:scale-95 transition cursor-pointer shadow-sm">
                     yes, i'm here
                 </button>
             </div>
         </div>
-    </div>
 
+    </div>
+</div>
     <!-- Scripts -->
     <script>
         // 1. Dark Mode Toggle
@@ -470,6 +693,40 @@
         });
 
         resetIdleTimer();
+
+        // Floating Software Icons Interactive Click
+const floatingIcons = document.querySelectorAll('.floating-icon');
+const toolToast = document.getElementById('floating-tool-toast');
+let toastTimeout;
+
+floatingIcons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const img = btn.querySelector('img');
+        const toolName = btn.dataset.tool;
+
+        // 1. Trigger animasi pop + spin pada gambar
+        img.classList.remove('icon-clicked');
+        void img.offsetWidth; // reset animasi jika diklik berulang kali
+        img.classList.add('icon-clicked');
+        img.classList.remove('opacity-65');
+        img.classList.add('opacity-100');
+
+        // 2. Tampilkan nama software secara halus di tengah void space
+        if (toolToast && toolName) {
+            toolToast.textContent = `[ ${toolName} ]`;
+            toolToast.classList.remove('opacity-0');
+            toolToast.classList.add('opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toolToast.classList.remove('opacity-100');
+                toolToast.classList.add('opacity-0');
+                img.classList.remove('opacity-100');
+                img.classList.add('opacity-65');
+            }, 2200);
+        }
+    });
+});
     </script>
 
 </body>

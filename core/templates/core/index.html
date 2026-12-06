@@ -1,11 +1,14 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arya Gilang Prasetya | Portfolio</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000000'/><text x='50' y='67' font-family='Arial, sans-serif' font-size='48' font-weight='bold' fill='%23ffffff' text-anchor='middle'>AG</text></svg>">
+    <title>Hello World!</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/gojo.jpeg' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,8 +27,12 @@
     <nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center">
             <!-- Brand / Logo -->
-            <a href="#home" class="flex items-center space-x-3 shrink-0">
-                <div class="bg-black dark:bg-white text-white dark:text-black font-bold p-2 text-sm uppercase tracking-wider rounded shrink-0 transition-colors">AG</div>
+            <a href="#home" class="flex items-center space-x-3 shrink-0 group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-700 shrink-0 shadow-sm">
+                    <img src="{% static 'core/images/gojo.jpeg' %}" 
+                        alt="Arya Gilang Prasetya" 
+                        class="w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-300">
+                </div>
                 <div>
                     <span class="font-bold block text-base sm:text-lg leading-tight">Arya Gilang Prasetya</span>
                     <span class="hidden sm:inline-block text-xs text-gray-500 dark:text-neutral-400 border border-gray-300 dark:border-neutral-700 rounded px-1.5 py-0.5 bg-white dark:bg-neutral-900 mt-0.5">Information Systems Student</span>
@@ -98,7 +105,7 @@
                 </div>
                 
                 <h1 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none text-gray-900 dark:text-white">
-                    Arya Gilang<br><span class="text-gray-800 dark:text-neutral-200">Prasetya</span>
+                    Arya Gilang P.
                 </h1>
                 
                 <p class="text-xs sm:text-sm font-mono text-gray-400 dark:text-neutral-500 tracking-wide leading-relaxed">
@@ -119,7 +126,7 @@
             <!-- Right Side Highlight Card -->
             <div class="w-full md:w-2/5 max-w-sm mx-auto md:mx-0 bg-white dark:bg-neutral-900 rounded-xl border border-gray-200 dark:border-neutral-800 p-4 shadow-sm space-y-4">
                 <div class="w-full h-72 sm:h-80 bg-gray-200 dark:bg-neutral-800 rounded-lg flex items-center justify-center text-gray-400 relative overflow-hidden">
-                    <img src="{% static 'core/images/profile_picture.jpeg' %}" alt="Arya Gilang Prasetya" class="w-full h-full object-cover">
+                    <img src="{% static 'core/images/profile_picture.jpeg' %}" alt="Arya Gilang P." class="w-full h-full object-cover">
                 </div>
                 <div class="divide-y divide-gray-100 dark:divide-neutral-800 font-mono text-xs sm:text-sm">
                     <div class="flex justify-between py-2">
@@ -133,12 +140,13 @@
                     <div class="flex justify-between items-center py-2">
                         <span class="text-gray-400 dark:text-neutral-500">status</span>
                         <a href="{% url 'flower' %}" 
-                           class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-500/10 dark:bg-green-400/10 border border-green-500/30 text-green-600 dark:text-green-400 font-bold hover:bg-pink-500/10 hover:border-pink-500/40 hover:text-pink-500 dark:hover:text-pink-400 active:scale-95 transition-all cursor-pointer">
+                        class="group inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-500/10 dark:bg-green-400/10 border border-green-500/30 text-green-600 dark:text-green-400 font-bold hover:bg-pink-500/10 hover:border-pink-500/40 hover:text-pink-500 dark:hover:text-pink-400 active:scale-95 transition-all cursor-pointer">
                             <span class="relative flex h-2 w-2">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 group-hover:bg-pink-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500 group-hover:bg-pink-500"></span>
                             </span>
-                            <span>SINGLE</span>
+                            <span class="group-hover:hidden">SINGLE</span>
+                            <span class="hidden group-hover:inline lowercase font-medium">click for surprise</span>
                             <span class="text-[10px] opacity-80">&nearr;</span>
                         </a>
                     </div>
@@ -532,34 +540,52 @@
         </div>
 
         <p class="text-xs font-mono text-gray-400 dark:text-neutral-500 text-center">
-            &copy; 2026 Arya Gilang Prasetya. Built with Love.
+            &copy; 2026 Arya Gilang P. Built with Love.
         </p>
     </div>
 </footer>
 
     <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
-    <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
-        <div id="idle-modal-card" class="max-w-lg w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-8 sm:p-10 text-center shadow-2xl transform scale-95 transition-transform duration-500 space-y-5">
+<div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
+    <div id="idle-modal-card" class="relative overflow-hidden max-w-xl w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl transform scale-95 transition-transform duration-500">
+        
+        <!-- Full Left Blended Album Art (Nicole - NIKI) -->
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 sm:w-1/2 overflow-hidden select-none">
+            <img src="{% static 'core/music/nicole.png' %}" 
+                 alt="Nicole - NIKI" 
+                 class="w-full h-full object-cover object-center opacity-55 dark:opacity-50"
+                 style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%);">
+            <!-- Smooth gradient blend ke warna card (Light & Dark mode) -->
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-white dark:via-neutral-900/30 dark:to-neutral-900"></div>
+        </div>
+
+        <!-- Foreground Interactive Content -->
+        <div class="relative z-10 py-10 px-6 sm:py-12 sm:px-10 text-center space-y-5">
             <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
-                <span class="h-2 w-2 rounded-full bg-green-500 animate-ping"></span>
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
                 <span>idle_detected</span>
             </div>
 
-            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug">
+            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug drop-shadow-sm">
                 "hey, are you still there?"
             </h3>
 
-            <p class="font-mono text-xs sm:text-sm text-gray-500 dark:text-neutral-400">
+            <p class="font-mono text-xs sm:text-sm text-gray-600 dark:text-neutral-300">
                 — Backburner, NIKI
             </p>
 
             <div class="pt-2">
-                <button id="idle-close-btn" type="button" class="px-5 py-2 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs hover:bg-gray-800 dark:hover:bg-neutral-200 transition cursor-pointer">
+                <button id="idle-close-btn" type="button" class="px-5 py-2.5 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs font-medium hover:bg-gray-800 dark:hover:bg-neutral-200 active:scale-95 transition cursor-pointer shadow-sm">
                     yes, i'm here
                 </button>
             </div>
         </div>
+
     </div>
+</div>
 
     <!-- Scripts: Theme Toggle, Mobile Menu, Scroll Spy & Center-Mode Carousel -->
     <script>
