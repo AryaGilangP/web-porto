@@ -35,6 +35,23 @@
     .icon-clicked {
         animation: iconPopSpin 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
+    @keyframes spinVinyl {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+}
+
+.vinyl-spinning {
+    animation: spinVinyl 4s linear infinite;
+}
+
+/* Efek equalizer mini saat lagu aktif */
+@keyframes eqBounce {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+}
+.eq-bar-1 { animation: eqBounce 0.6s ease-in-out infinite; }
+.eq-bar-2 { animation: eqBounce 0.6s ease-in-out 0.2s infinite; }
+.eq-bar-3 { animation: eqBounce 0.6s ease-in-out 0.4s infinite; }
 </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -229,7 +246,7 @@
                     <!-- Language Row -->
                     <div class="py-4 flex flex-col sm:flex-row items-start gap-2 sm:gap-12">
                         <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-xs w-28 shrink-0 pt-0.5">Language</span>
-                        <span class="text-gray-800 dark:text-neutral-200 leading-relaxed text-xs sm:text-sm">Indonesian (native), English (advance)</span>
+                        <span class="text-gray-800 dark:text-neutral-200 leading-relaxed text-xs sm:text-sm">Indonesian (native), English (advance), German (academic)</span>
                     </div>
                 </div>
             </div>
@@ -353,86 +370,159 @@
             <span>on repeat right now!</span>
             </h2>
         </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-    <!-- Song 1: Membasuh -->
-    <div class="flex items-center gap-4 sm:gap-5">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
-            <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="Membasuh - Hindia, Rara Sekar">
-        </div>
+<!-- Featured Songs Grid (Vinyl Interactive Player) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-7 sm:gap-9">
 
+    <!-- Song 1: Membasuh -->
+    <div class="vinyl-card group flex items-center gap-4 sm:gap-5" data-audio="{% static 'core/audio/membasuh.mp3' %}">
+        <!-- Album Sleeve + Vinyl Disc -->
+        <button type="button" aria-label="Play Membasuh preview"
+                class="vinyl-toggle relative w-24 h-24 sm:w-28 sm:h-28 mr-6 shrink-0 cursor-pointer focus:outline-none">
+            
+            <!-- Piringan Hitam (Vinyl) di Belakang -->
+            <div class="vinyl-disc absolute top-1/2 -translate-y-1/2 -right-5 group-hover:-right-7 w-[86%] h-[86%] rounded-full bg-neutral-950 border border-neutral-700 shadow-md flex items-center justify-center transition-all duration-500">
+                <!-- Alur piringan hitam -->
+                <div class="w-[72%] h-[72%] rounded-full border border-neutral-800 flex items-center justify-center">
+                    <div class="w-[46%] h-[46%] rounded-full overflow-hidden border border-neutral-600 relative">
+                        <img src="{% static 'core/music/mdb.jpg' %}" alt="" class="w-full h-full object-cover">
+                        <!-- Lubang tengah vinyl -->
+                        <span class="absolute inset-0 m-auto w-2 h-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-500"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cover Sleeve Depan -->
+            <div class="relative z-10 w-full h-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-md">
+                <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="Membasuh - Hindia, Rara Sekar">
+                
+                <!-- Overlay Play / Pause Icon -->
+                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="play-icon w-9 h-9 rounded-full bg-white/90 text-black flex items-center justify-center text-xs font-bold shadow">
+                        &#9654;
+                    </span>
+                </div>
+            </div>
+        </button>
+
+        <!-- Info Lagu -->
         <div class="space-y-1 min-w-0">
-            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-gray-400 dark:text-neutral-500">song</span>
+                <!-- Equalizer aktif -->
+                <span class="eq-indicator hidden items-end gap-0.5 h-3.5">
+                    <span class="w-0.5 bg-green-500 eq-bar-1"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-2"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-3"></span>
+                </span>
+            </div>
             <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Membasuh</h3>
             <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">Hindia, Rara Sekar</p>
-            <div class="pt-1">
+            <div class="pt-1 flex items-center gap-3">
+                <button type="button" class="vinyl-toggle font-mono text-xs text-green-600 dark:text-green-400 hover:underline cursor-pointer">
+                    <span class="status-label">play preview</span>
+                </button>
+                <span class="text-gray-300 dark:text-neutral-700">&middot;</span>
                 <a href="https://open.spotify.com/search/Membasuh%20Hindia%20Rara%20Sekar" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                    <span>listen on spotify</span>
-                    <span>&nearr;</span>
+                   class="font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    spotify &nearr;
                 </a>
             </div>
         </div>
     </div>
 
     <!-- Song 2: Langitruntuh -->
-    <div class="flex items-center gap-4 sm:gap-5">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
-            <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover" alt="Langitruntuh - .Feast">
-        </div>
+    <div class="vinyl-card group flex items-center gap-4 sm:gap-5" data-audio="{% static 'core/audio/langitruntuh.mp3' %}">
+        <button type="button" aria-label="Play Langitruntuh preview"
+                class="vinyl-toggle relative w-24 h-24 sm:w-28 sm:h-28 mr-6 shrink-0 cursor-pointer focus:outline-none">
+            <div class="vinyl-disc absolute top-1/2 -translate-y-1/2 -right-5 group-hover:-right-7 w-[86%] h-[86%] rounded-full bg-neutral-950 border border-neutral-700 shadow-md flex items-center justify-center transition-all duration-500">
+                <div class="w-[72%] h-[72%] rounded-full border border-neutral-800 flex items-center justify-center">
+                    <div class="w-[46%] h-[46%] rounded-full overflow-hidden border border-neutral-600 relative">
+                        <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" alt="" class="w-full h-full object-cover">
+                        <span class="absolute inset-0 m-auto w-2 h-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-500"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="relative z-10 w-full h-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-md">
+                <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover" alt="Langitruntuh - .Feast">
+                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="play-icon w-9 h-9 rounded-full bg-white/90 text-black flex items-center justify-center text-xs font-bold shadow">
+                        &#9654;
+                    </span>
+                </div>
+            </div>
+        </button>
 
         <div class="space-y-1 min-w-0">
-            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-gray-400 dark:text-neutral-500">song</span>
+                <span class="eq-indicator hidden items-end gap-0.5 h-3.5">
+                    <span class="w-0.5 bg-green-500 eq-bar-1"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-2"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-3"></span>
+                </span>
+            </div>
             <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Langitruntuh</h3>
             <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">.Feast</p>
-            <div class="pt-1">
+            <div class="pt-1 flex items-center gap-3">
+                <button type="button" class="vinyl-toggle font-mono text-xs text-green-600 dark:text-green-400 hover:underline cursor-pointer">
+                    <span class="status-label">play preview</span>
+                </button>
+                <span class="text-gray-300 dark:text-neutral-700">&middot;</span>
                 <a href="https://open.spotify.com/search/Langitruntuh%20Feast" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                    <span>listen on spotify</span>
-                    <span>&nearr;</span>
+                   class="font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    spotify &nearr;
                 </a>
             </div>
         </div>
     </div>
 
     <!-- Song 3: Hong Kong -->
-    <div class="flex items-center gap-4 sm:gap-5">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
-            <img src="{% static 'core/music/HongKong.jpeg' %}" class="w-full h-full object-cover" alt="Hong Kong - The Weeknd">
-        </div>
+    <div class="vinyl-card group flex items-center gap-4 sm:gap-5" data-audio="{% static 'core/audio/hongkong.mp3' %}">
+        <button type="button" aria-label="Play Hong Kong preview"
+                class="vinyl-toggle relative w-24 h-24 sm:w-28 sm:h-28 mr-6 shrink-0 cursor-pointer focus:outline-none">
+            <div class="vinyl-disc absolute top-1/2 -translate-y-1/2 -right-5 group-hover:-right-7 w-[86%] h-[86%] rounded-full bg-neutral-950 border border-neutral-700 shadow-md flex items-center justify-center transition-all duration-500">
+                <div class="w-[72%] h-[72%] rounded-full border border-neutral-800 flex items-center justify-center">
+                    <div class="w-[46%] h-[46%] rounded-full overflow-hidden border border-neutral-600 relative">
+                        <img src="{% static 'core/music/HongKong.jpeg' %}" alt="" class="w-full h-full object-cover">
+                        <span class="absolute inset-0 m-auto w-2 h-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-500"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="relative z-10 w-full h-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-md">
+                <img src="{% static 'core/music/HongKong.jpeg' %}" class="w-full h-full object-cover" alt="Hong Kong - The Weeknd">
+                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="play-icon w-9 h-9 rounded-full bg-white/90 text-black flex items-center justify-center text-xs font-bold shadow">
+                        &#9654;
+                    </span>
+                </div>
+            </div>
+        </button>
 
         <div class="space-y-1 min-w-0">
-            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-gray-400 dark:text-neutral-500">song</span>
+                <span class="eq-indicator hidden items-end gap-0.5 h-3.5">
+                    <span class="w-0.5 bg-green-500 eq-bar-1"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-2"></span>
+                    <span class="w-0.5 bg-green-500 eq-bar-3"></span>
+                </span>
+            </div>
             <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Hong Kong (feat. 王菲季候風)</h3>
             <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">The Weeknd</p>
-            <div class="pt-1">
+            <div class="pt-1 flex items-center gap-3">
+                <button type="button" class="vinyl-toggle font-mono text-xs text-green-600 dark:text-green-400 hover:underline cursor-pointer">
+                    <span class="status-label">play preview</span>
+                </button>
+                <span class="text-gray-300 dark:text-neutral-700">&middot;</span>
                 <a href="https://open.spotify.com/track/2KSPGgMz3fdWRGSiinMSSh" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                    <span>listen on spotify</span>
-                    <span>&nearr;</span>
+                   class="font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+                    spotify &nearr;
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Song 4: Hanya Untuk-Mu -->
-    <div class="flex items-center gap-4 sm:gap-5">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
-            <img src="{% static 'core/music/HanyaUntukMu.jpeg' %}" class="w-full h-full object-cover" alt="Hanya Untuk-Mu - Ten 2 Five">
-        </div>
-
-        <div class="space-y-1 min-w-0">
-            <span class="font-mono text-xs text-gray-400 dark:text-neutral-500 block">song</span>
-            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug truncate">Hanya Untuk-Mu</h3>
-            <p class="text-xs sm:text-sm text-gray-600 dark:text-neutral-400 truncate">Ten 2 Five</p>
-            <div class="pt-1">
-                <a href="https://open.spotify.com/search/Hanya%20Untuk-Mu%20Ten%202%20Five" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                    <span>listen on spotify</span>
-                    <span>&nearr;</span>
-                </a>
-            </div>
-        </div>
-    </div>
+   </div>
 </div>
 
             <!-- Albums Grid (8 Albums) -->
@@ -530,6 +620,32 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">The Weeknd</p>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Video Showcase Section -->
+            <div class="space-y-5 pt-4">
+                <div class="flex items-center justify-between gap-4">
+                    <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2.5">
+                        <span class="text-green-600 dark:text-green-400">*</span>
+                        <span>i make videos too, sometimes</span>
+                    </h3>
+                    <a href="https://youtu.be/Dlrux5VCfpQ" target="_blank" rel="noopener noreferrer"
+                       class="font-mono text-xs text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition shrink-0">
+                        youtube &nearr;
+                    </a>
+                </div>
+
+                <!-- Responsive 16:9 YouTube Embed Container -->
+                <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 bg-black shadow-sm">
+                    <iframe class="w-full h-full"
+                            src="https://www.youtube-nocookie.com/embed/Dlrux5VCfpQ?rel=0"
+                            title="YouTube video player"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                    </iframe>
                 </div>
             </div>
         </section>
@@ -674,7 +790,7 @@
         function resetIdleTimer() {
             if (isIdleOpen) return;
             clearTimeout(idleTimer);
-            idleTimer = setTimeout(showIdleModal, 7000);
+            idleTimer = setTimeout(showIdleModal, 60000);
         }
 
         if (idleCloseBtn) {
@@ -726,6 +842,78 @@ floatingIcons.forEach(btn => {
             }, 2200);
         }
     });
+});
+
+// Vinyl Audio Preview Controller
+const vinylCards = document.querySelectorAll('.vinyl-card');
+const sharedAudio = new Audio();
+sharedAudio.volume = 0.6;
+let activeCard = null;
+
+function resetCardUI(card) {
+    if (!card) return;
+    const disc = card.querySelector('.vinyl-disc');
+    const playIcon = card.querySelector('.play-icon');
+    const statusLabel = card.querySelector('.status-label');
+    const eq = card.querySelector('.eq-indicator');
+
+    disc.classList.remove('vinyl-spinning', '!-right-8');
+    playIcon.innerHTML = '&#9654;'; // Play icon
+    statusLabel.textContent = 'play preview';
+    eq.classList.add('hidden');
+    eq.classList.remove('inline-flex');
+}
+
+function setPlayingUI(card) {
+    const disc = card.querySelector('.vinyl-disc');
+    const playIcon = card.querySelector('.play-icon');
+    const statusLabel = card.querySelector('.status-label');
+    const eq = card.querySelector('.eq-indicator');
+
+    disc.classList.add('vinyl-spinning', '!-right-8'); // Vinyl keluar lebih jauh & muter
+    playIcon.innerHTML = '&#10074;&#10074;'; // Pause icon
+    statusLabel.textContent = 'playing...';
+    eq.classList.remove('hidden');
+    eq.classList.add('inline-flex');
+}
+
+vinylCards.forEach(card => {
+    const toggles = card.querySelectorAll('.vinyl-toggle');
+    toggles.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const audioSrc = card.dataset.audio;
+
+            // Jika klik kartu yang sedang play -> pause
+            if (activeCard === card && !sharedAudio.paused) {
+                sharedAudio.pause();
+                resetCardUI(card);
+                activeCard = null;
+                return;
+            }
+
+            // Stop kartu lain yang sebelumnya play
+            if (activeCard && activeCard !== card) {
+                resetCardUI(activeCard);
+            }
+
+            // Play lagu yang diklik
+            if (sharedAudio.src !== new URL(audioSrc, window.location.origin).href) {
+                sharedAudio.src = audioSrc;
+            }
+            sharedAudio.play().then(() => {
+                activeCard = card;
+                setPlayingUI(card);
+            }).catch(err => {
+                console.warn('Audio file belum ada atau diblokir browser:', err);
+            });
+        });
+    });
+});
+
+// Reset saat lagu selesai
+sharedAudio.addEventListener('ended', () => {
+    resetCardUI(activeCard);
+    activeCard = null;
 });
     </script>
 

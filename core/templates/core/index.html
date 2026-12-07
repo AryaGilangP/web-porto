@@ -1,9 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-{% load static %}
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,7 +98,7 @@
             <div class="w-full md:w-3/5 space-y-5 sm:space-y-6">
                 <div class="flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
                     <span class="h-2 w-2 rounded-full bg-green-500 inline-block animate-pulse"></span>
-                    <span>open_to_work · Jakarta, ID · 2026</span>
+                    <span>open_to_work · Jakarta, Indonesia</span>
                 </div>
                 
                 <h1 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none text-gray-900 dark:text-white">
@@ -150,18 +147,6 @@
                             <span class="text-[10px] opacity-80">&nearr;</span>
                         </a>
                     </div>
-                    <div class="flex justify-between py-2">
-                        <span class="text-gray-400 dark:text-neutral-500">github</span>
-                        <span class="text-right">
-                            <a href="https://github.com/AryaGilangP" target="_blank" class="underline hover:text-gray-600 dark:hover:text-neutral-300">AryaGilangP</a>
-                        </span>
-                    </div>
-                    <div class="flex justify-between py-2">
-                        <span class="text-gray-400 dark:text-neutral-500">gitlab</span>
-                        <span class="text-right">
-                            <a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" class="underline hover:text-gray-600 dark:hover:text-neutral-300">arya.gilang</a>
-                        </span>
-                    </div>
                 </div>
             </div>
         </section>
@@ -205,17 +190,35 @@
                 </div>
                 
                 <div class="space-y-10 sm:space-y-12 max-w-4xl">
-                    <!-- Katalis AI -->
-                    <div class="relative pl-6 sm:pl-8 border-l-2 border-black dark:border-white">
-                        <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-black dark:bg-white"></div>
-                        <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-3 gap-1.5">
-                            <div>
-                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Product Intern</h3>
-                                <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Katalis AI</p>
+                    <!-- Item 1: Katalis AI -->
+                    <div class="relative pl-6 sm:pl-8 pb-10 border-l-2 border-gray-200 dark:border-neutral-800 last:pb-0">
+                        <!-- Timeline Dot -->
+                        <span class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-black dark:bg-white"></span>
+
+                        <!-- Header: Logo Organisasi + Role, Company & Date -->
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 gap-2">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+                                    <img src="{% static 'core/exp/katalis-logo-new-transparent.png' %}" 
+                                        alt="Katalis AI" 
+                                        class="w-full h-full object-contain">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white leading-tight">
+                                        Product Intern
+                                    </h3>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-neutral-400">
+                                        Katalis AI
+                                    </p>
+                                </div>
                             </div>
-                            <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Jul 2026 — Present</span>
+                            <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400 shrink-0">
+                                Jul 2026 — Present
+                            </span>
                         </div>
-                        <ul class="list-disc list-outside ml-4 text-gray-600 dark:text-neutral-400 text-sm space-y-2 leading-relaxed">
+
+                        <!-- Bullet Points -->
+                        <ul class="list-disc list-outside ml-4 space-y-2 text-sm text-gray-600 dark:text-neutral-400 leading-relaxed">
                             <li>Write and maintain product documentation: PRDs, user stories, release notes, and internal SOPs.</li>
                             <li>Conduct research tasks including competitor analysis, feature benchmarking, and UX references.</li>
                             <li>Work across teams product, engineering, marketing, and operations to understand their current flow.</li>
@@ -396,9 +399,14 @@
                     <div class="relative pl-6 sm:pl-8 border-l-2 border-gray-200 dark:border-neutral-800">
                         <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-gray-400 dark:bg-neutral-600"></div>
                         <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-3 gap-1.5">
-                            <div>
-                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Deputy 2 of Public Relations</h3>
-                                <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Badan Eksekutif Mahasiswa Fasilkom UI</p>
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 bg-neutral-900 p-1 shrink-0 flex items-center justify-center shadow-sm">
+                                    <img src="{% static 'core/exp/bem.png' %}" alt="BEM Fasilkom UI" class="w-full h-full object-contain">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Deputy 2 of Public Relations</h3>
+                                    <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Badan Eksekutif Mahasiswa Fasilkom UI</p>
+                                </div>
                             </div>
                             <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Jul 2025 — Jan 2026</span>
                         </div>
@@ -412,9 +420,14 @@
                     <div class="relative pl-6 sm:pl-8 border-l-2 border-gray-200 dark:border-neutral-800">
                         <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-gray-400 dark:bg-neutral-600"></div>
                         <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-3 gap-1.5">
-                            <div>
-                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Person in Charge of Public Relations</h3>
-                                <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Bimbingan Belajar Gratis Fasilkom UI</p>
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 bg-white shrink-0 shadow-sm">
+                                    <img src="{% static 'core/exp/betis.jpeg' %}" alt="BETIS Fasilkom UI" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Person in Charge of Public Relations</h3>
+                                    <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Bimbingan Belajar Gratis Fasilkom UI</p>
+                                </div>
                             </div>
                             <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Nov 2024 — Jun 2025</span>
                         </div>
@@ -428,9 +441,14 @@
                     <div class="relative pl-6 sm:pl-8 border-l-2 border-gray-200 dark:border-neutral-800">
                         <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-gray-400 dark:bg-neutral-600"></div>
                         <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-3 gap-1.5">
-                            <div>
-                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Expert Staff of Public Relations</h3>
-                                <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Open House Fasilkom UI</p>
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 bg-white shrink-0 shadow-sm">
+                                    <img src="{% static 'core/exp/oha.jpeg' %}" alt="Open House Fasilkom UI" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Expert Staff of Public Relations</h3>
+                                    <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">Open House Fasilkom UI</p>
+                                </div>
                             </div>
                             <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Jul 2024 — Nov 2024</span>
                         </div>
@@ -444,9 +462,14 @@
                     <div class="relative pl-6 sm:pl-8 border-l-2 border-gray-200 dark:border-neutral-800">
                         <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-gray-400 dark:bg-neutral-600"></div>
                         <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-3 gap-1.5">
-                            <div>
-                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Staff of Direct Marketing</h3>
-                                <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">COMPFEST</p>
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 bg-black p-1 shrink-0 flex items-center justify-center shadow-sm">
+                                    <img src="{% static 'core/exp/cf.png' %}" alt="COMPFEST" class="w-full h-full object-contain">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Staff of Direct Marketing</h3>
+                                    <p class="text-sm sm:text-md font-medium text-gray-600 dark:text-neutral-400">COMPFEST</p>
+                                </div>
                             </div>
                             <span class="text-xs font-mono bg-gray-100 dark:bg-neutral-800 px-2.5 py-1 rounded text-gray-500 dark:text-neutral-400">Apr 2024 — Nov 2024</span>
                         </div>
@@ -461,131 +484,136 @@
         </section>
 
         <!-- 4. Contact Section (#contact) -->
-<section id="contact" class="py-16 sm:py-20 min-h-[50vh] flex flex-col justify-center">
-    <div class="max-w-2xl mx-auto text-center space-y-6 sm:space-y-7">
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Let's connect.</h2>
-        
-        <p class="font-mono text-sm text-gray-800 dark:text-neutral-200 italic py-1">
-            "Building systems by profession, building connections by passion."
-        </p>
+        <section id="contact" class="py-16 sm:py-20 min-h-[50vh] flex flex-col justify-center">
+            <div class="max-w-2xl mx-auto text-center space-y-6 sm:space-y-7">
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Let's connect.</h2>
+                
+                <p class="font-mono text-sm text-gray-800 dark:text-neutral-200 italic py-1">
+                    "Building systems by profession, building connections by passion."
+                </p>
 
-        <!-- Primary Action: Email (Tetap Teks) -->
-        <div>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aryagilang05@gmail.com" 
-               target="_blank" 
-               rel="noopener noreferrer"
-               class="inline-block bg-black dark:bg-white text-white dark:text-black font-medium px-6 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition tracking-wide text-sm shadow-sm">
-                aryagilang05@gmail.com
-            </a>
-        </div>
+                <!-- Primary Action: Email (Tetap Teks) -->
+                <div>
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aryagilang05@gmail.com" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="inline-block bg-black dark:bg-white text-white dark:text-black font-medium px-6 py-3 rounded-md hover:bg-gray-800 dark:hover:bg-neutral-200 transition tracking-wide text-sm shadow-sm">
+                        aryagilang05@gmail.com
+                    </a>
+                </div>
 
-        <!-- Social Media Icons (PNG) -->
-        <div class="pt-2 flex flex-wrap justify-center items-center gap-3 sm:gap-3.5">
-            <a href="https://www.linkedin.com/in/arya-gilang-p/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/linkedin.png' %}" alt="LinkedIn" class="w-6 h-6 object-contain rounded">
-            </a>
+                <!-- Social Media Icons (PNG) -->
+                <div class="pt-2 flex flex-wrap justify-center items-center gap-3 sm:gap-3.5">
+                    <a href="https://www.linkedin.com/in/arya-gilang-p/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/linkedin.png' %}" alt="LinkedIn" class="w-6 h-6 object-contain rounded">
+                    </a>
 
-            <a href="https://github.com/AryaGilangP" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/github.png' %}" alt="GitHub" class="w-6 h-6 object-contain rounded">
-            </a>
+                    <a href="https://www.instagram.com/gilangggaryaaa" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/instagram.png' %}" alt="Instagram" class="w-6 h-6 object-contain rounded">
+                    </a>
 
-            <a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" rel="noopener noreferrer" title="CSUI GitLab" aria-label="CSUI GitLab"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/gitlab.png' %}" alt="CSUI GitLab" class="w-6 h-6 object-contain rounded">
-            </a>
+                    <a href="https://github.com/AryaGilangP" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/github.png' %}" alt="GitHub" class="w-6 h-6 object-contain rounded">
+                    </a>
 
-            <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4?si=MBrQeK-fQcmvm3MaDGcWaA&utm_source=copy-link&sci=spotify%3Acard-config%3A2eo9S2bNYEUCpLUQYKqCEz" target="_blank" rel="noopener noreferrer" title="Spotify" aria-label="Spotify"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/spotify.png' %}" alt="Spotify" class="w-6 h-6 object-contain rounded">
-            </a>
+                    <!-- <a href="https://gitlab.cs.ui.ac.id/arya.gilang" target="_blank" rel="noopener noreferrer" title="CSUI GitLab" aria-label="CSUI GitLab"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/gitlab.png' %}" alt="CSUI GitLab" class="w-6 h-6 object-contain rounded">
+                    </a> -->
 
-            <a href="https://boxd.it/cZfa7" target="_blank" rel="noopener noreferrer" title="Letterboxd" aria-label="Letterboxd"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/letterboxd.png' %}" alt="Letterboxd" class="w-6 h-6 object-contain rounded">
-            </a>
+                    <a href="https://open.spotify.com/user/31kbs3ahkvgili6bn2eeexg3u6a4?si=MBrQeK-fQcmvm3MaDGcWaA&utm_source=copy-link&sci=spotify%3Acard-config%3A2eo9S2bNYEUCpLUQYKqCEz" target="_blank" rel="noopener noreferrer" title="Spotify" aria-label="Spotify"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/spotify.png' %}" alt="Spotify" class="w-6 h-6 object-contain rounded">
+                    </a>
 
-            <a href="https://myanimelist.net/profile/RizzNoLimit" target="_blank" rel="noopener noreferrer" title="MyAnimeList" aria-label="MyAnimeList"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/myanimelist.png' %}" alt="MyAnimeList" class="w-6 h-6 object-contain rounded">
-            </a>
+                    <a href="https://boxd.it/cZfa7" target="_blank" rel="noopener noreferrer" title="Letterboxd" aria-label="Letterboxd"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/letterboxd.png' %}" alt="Letterboxd" class="w-6 h-6 object-contain rounded">
+                    </a>
 
-            <a href="https://www.goodreads.com/friend/i?invite_token=NDFkM2YyNTQtY2EzOS00MWEzLTkzYzQtNzk5ZTg5NDdiNTAz" target="_blank" rel="noopener noreferrer" title="Goodreads" aria-label="Goodreads"
-               class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
-                <img src="{% static 'core/icons/goodreads.png' %}" alt="Goodreads" class="w-6 h-6 object-contain rounded">
-            </a>
-        </div>
-    </div>
-</section>
+                    <a href="https://myanimelist.net/profile/RizzNoLimit" target="_blank" rel="noopener noreferrer" title="MyAnimeList" aria-label="MyAnimeList"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/myanimelist.png' %}" alt="MyAnimeList" class="w-6 h-6 object-contain rounded">
+                    </a>
+
+                    <a href="https://www.goodreads.com/friend/i?invite_token=NDFkM2YyNTQtY2EzOS00MWEzLTkzYzQtNzk5ZTg5NDdiNTAz" target="_blank" rel="noopener noreferrer" title="Goodreads" aria-label="Goodreads"
+                       class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white hover:-translate-y-0.5 active:scale-95 transition-all">
+                        <img src="{% static 'core/icons/goodreads.png' %}" alt="Goodreads" class="w-6 h-6 object-contain rounded">
+                    </a>
+                </div>
+            </div>
+        </section>
 
     </main>
 
     <!-- Footer -->
     <footer class="border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-8 px-4 transition-colors duration-300">
-    <div class="max-w-7xl mx-auto flex flex-col items-center space-y-4">
-        
-        <!-- Reaction Bar -->
-        <div class="flex flex-wrap items-center justify-center gap-2.5 font-mono text-xs">
-            <span class="text-gray-400 dark:text-neutral-500 mr-1">reaction?</span>
+        <div class="max-w-7xl mx-auto flex flex-col items-center space-y-4">
             
-            {% for r in reactions %}
-            <button type="button"
-                    data-slug="{{ r.slug }}"
-                    class="reaction-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-neutral-800 bg-[#f9f9f9] dark:bg-neutral-950 text-gray-600 dark:text-neutral-400 hover:border-black dark:hover:border-white active:scale-95 transition-all cursor-pointer">
-                <span>{{ r.emoji }}</span>
-                <span class="reaction-count font-bold text-gray-900 dark:text-white ml-0.5">{{ r.count }}</span>
-            </button>
-            {% endfor %}
-        </div>
+            <!-- Reaction Bar -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 font-mono text-xs">
+                <span class="text-gray-400 dark:text-neutral-500 mr-1">reaction?</span>
+                
+                {% for r in reactions %}
+                <button type="button"
+                        data-slug="{{ r.slug }}"
+                        class="reaction-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-neutral-800 bg-[#f9f9f9] dark:bg-neutral-950 text-gray-600 dark:text-neutral-400 hover:border-black dark:hover:border-white active:scale-95 transition-all cursor-pointer">
+                    <span>{{ r.emoji }}</span>
+                    <span class="reaction-count font-bold text-gray-900 dark:text-white ml-0.5">{{ r.count }}</span>
+                </button>
+                {% endfor %}
+            </div>
 
-        <p class="text-xs font-mono text-gray-400 dark:text-neutral-500 text-center">
-            &copy; 2026 Arya Gilang P. Built with Love.
-        </p>
-    </div>
-</footer>
+            <p class="text-xs font-mono text-gray-400 dark:text-neutral-500 text-center">
+                &copy; 2026 Arya Gilang P. Built with Love.
+            </p>
+        </div>
+    </footer>
 
     <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
-<div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
-    <div id="idle-modal-card" class="relative overflow-hidden max-w-xl w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl transform scale-95 transition-transform duration-500">
-        
-        <!-- Full Left Blended Album Art (Nicole - NIKI) -->
-        <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 sm:w-1/2 overflow-hidden select-none">
-            <img src="{% static 'core/music/nicole.png' %}" 
-                 alt="Nicole - NIKI" 
-                 class="w-full h-full object-cover object-center opacity-55 dark:opacity-50"
-                 style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%);">
-            <!-- Smooth gradient blend ke warna card (Light & Dark mode) -->
-            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-white dark:via-neutral-900/30 dark:to-neutral-900"></div>
-        </div>
-
-        <!-- Foreground Interactive Content -->
-        <div class="relative z-10 py-10 px-6 sm:py-12 sm:px-10 text-center space-y-5">
-            <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
-                <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                </span>
-                <span>idle_detected</span>
+    <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
+        <div id="idle-modal-card" class="relative overflow-hidden max-w-xl w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl transform scale-95 transition-transform duration-500">
+            
+            <!-- Full Left Blended Album Art (Nicole - NIKI) -->
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 sm:w-1/2 overflow-hidden select-none">
+                <img src="{% static 'core/music/nicole.png' %}" 
+                     alt="Nicole - NIKI" 
+                     class="w-full h-full object-cover object-center opacity-55 dark:opacity-50"
+                     style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%);">
+                <!-- Smooth gradient blend ke warna card (Light & Dark mode) -->
+                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-white dark:via-neutral-900/30 dark:to-neutral-900"></div>
             </div>
 
-            <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug drop-shadow-sm">
-                "hey, are you still there?"
-            </h3>
+            <!-- Foreground Interactive Content -->
+            <div class="relative z-10 py-10 px-6 sm:py-12 sm:px-10 text-center space-y-5">
+                <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    <span>idle_detected</span>
+                </div>
 
-            <p class="font-mono text-xs sm:text-sm text-gray-600 dark:text-neutral-300">
-                — Backburner, NIKI
-            </p>
+                <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug drop-shadow-sm">
+                    "hey, are you still there?"
+                </h3>
 
-            <div class="pt-2">
-                <button id="idle-close-btn" type="button" class="px-5 py-2.5 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs font-medium hover:bg-gray-800 dark:hover:bg-neutral-200 active:scale-95 transition cursor-pointer shadow-sm">
-                    yes, i'm here
-                </button>
+                <p class="font-mono text-xs sm:text-sm text-gray-600 dark:text-neutral-300">
+                    — Backburner, NIKI
+                </p>
+
+                <div class="pt-2">
+                    <button id="idle-close-btn" type="button" class="px-5 py-2.5 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs font-medium hover:bg-gray-800 dark:hover:bg-neutral-200 active:scale-95 transition cursor-pointer shadow-sm">
+                        yes, i'm here
+                    </button>
+                </div>
             </div>
-        </div>
 
+        </div>
     </div>
-</div>
 
     <!-- Scripts: Theme Toggle, Mobile Menu, Scroll Spy & Center-Mode Carousel -->
     <script>
@@ -638,7 +666,6 @@
                     currentId = sec.id;
                 }
             }
-            // Jika sudah scroll masuk jauh ke section contact, lepaskan bold dari experience
             const contactSec = document.getElementById('contact');
             if (contactSec && scrollPos >= contactSec.offsetTop) {
                 currentId = '';
@@ -769,7 +796,7 @@
         });
         updateCarouselPosition();
         
-        // 4. 5-Second Idle Center Popup ("Backburner" - NIKI)
+        // 4. Idle Center Popup ("Backburner" - NIKI)
         const idleModal = document.getElementById('idle-modal');
         const idleModalCard = document.getElementById('idle-modal-card');
         const idleCloseBtn = document.getElementById('idle-close-btn');
@@ -798,7 +825,7 @@
         function resetIdleTimer() {
             if (isIdleOpen) return;
             clearTimeout(idleTimer);
-            idleTimer = setTimeout(showIdleModal, 7000);
+            idleTimer = setTimeout(showIdleModal, 60000);
         }
 
         if (idleCloseBtn) {
@@ -818,64 +845,64 @@
 
         resetIdleTimer();
 
-        // Reaction Bar Logic (LocalStorage state + Django Fetch)
-const reactedSlugs = JSON.parse(localStorage.getItem('portfolio_reactions') || '[]');
-const reactionButtons = document.querySelectorAll('.reaction-btn');
+        // 5. Reaction Bar Logic (LocalStorage state + Django Fetch)
+        const reactedSlugs = JSON.parse(localStorage.getItem('portfolio_reactions') || '[]');
+        const reactionButtons = document.querySelectorAll('.reaction-btn');
 
-function styleReactionBtn(btn, isActive) {
-    if (isActive) {
-        btn.classList.add('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
-        btn.classList.remove('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
-    } else {
-        btn.classList.remove('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
-        btn.classList.add('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
-    }
-}
-
-reactionButtons.forEach(btn => {
-    const slug = btn.dataset.slug;
-    if (reactedSlugs.includes(slug)) {
-        styleReactionBtn(btn, true);
-    }
-
-    btn.addEventListener('click', async () => {
-        const alreadyReacted = reactedSlugs.includes(slug);
-        const action = alreadyReacted ? 'remove' : 'add';
-
-        // Optimistic UI update
-        const countEl = btn.querySelector('.reaction-count');
-        const currentCount = parseInt(countEl.textContent, 10) || 0;
-        countEl.textContent = action === 'add' ? currentCount + 1 : Math.max(0, currentCount - 1);
-
-        if (action === 'add') {
-            reactedSlugs.push(slug);
-            styleReactionBtn(btn, true);
-        } else {
-            const idx = reactedSlugs.indexOf(slug);
-            if (idx > -1) reactedSlugs.splice(idx, 1);
-            styleReactionBtn(btn, false);
-        }
-        localStorage.setItem('portfolio_reactions', JSON.stringify(reactedSlugs));
-
-        // Sync with Django backend
-        try {
-            const res = await fetch("{% url 'toggle_reaction' %}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token }}'
-                },
-                body: JSON.stringify({ slug, action })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                countEl.textContent = data.count;
+        function styleReactionBtn(btn, isActive) {
+            if (isActive) {
+                btn.classList.add('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
+                btn.classList.remove('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
+            } else {
+                btn.classList.remove('border-green-500', 'dark:border-green-400', 'bg-green-500/10', 'dark:bg-green-400/10', 'text-green-700', 'dark:text-green-300');
+                btn.classList.add('border-gray-200', 'dark:border-neutral-800', 'bg-[#f9f9f9]', 'dark:bg-neutral-950');
             }
-        } catch (err) {
-            console.error('Reaction sync failed:', err);
         }
-    });
-});
+
+        reactionButtons.forEach(btn => {
+            const slug = btn.dataset.slug;
+            if (reactedSlugs.includes(slug)) {
+                styleReactionBtn(btn, true);
+            }
+
+            btn.addEventListener('click', async () => {
+                const alreadyReacted = reactedSlugs.includes(slug);
+                const action = alreadyReacted ? 'remove' : 'add';
+
+                // Optimistic UI update
+                const countEl = btn.querySelector('.reaction-count');
+                const currentCount = parseInt(countEl.textContent, 10) || 0;
+                countEl.textContent = action === 'add' ? currentCount + 1 : Math.max(0, currentCount - 1);
+
+                if (action === 'add') {
+                    reactedSlugs.push(slug);
+                    styleReactionBtn(btn, true);
+                } else {
+                    const idx = reactedSlugs.indexOf(slug);
+                    if (idx > -1) reactedSlugs.splice(idx, 1);
+                    styleReactionBtn(btn, false);
+                }
+                localStorage.setItem('portfolio_reactions', JSON.stringify(reactedSlugs));
+
+                // Sync with Django backend
+                try {
+                    const res = await fetch("{% url 'toggle_reaction' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({ slug, action })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        countEl.textContent = data.count;
+                    }
+                } catch (err) {
+                    console.error('Reaction sync failed:', err);
+                }
+            });
+        });
     </script>
 
 </body>
