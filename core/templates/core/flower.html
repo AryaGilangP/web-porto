@@ -1,9 +1,11 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I STOLE THIS FROM TIKTOK LOL</title>
+<title>thank you claude</title>
+<link rel="icon" type="image/jpeg" href="{% static 'core/images/gojo.jpeg' %}">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
@@ -416,6 +418,39 @@ function drawRibbon(t) {
   o.restore();
 }
 
+// ASCII-rendered "hi!" sign on the bouquet stems
+function drawGreeting(t) {
+  const k = easeOut(clamp((t - 2.6) / 1.1)) * (1 - recede(t));
+  if (k <= 0) return;
+  const sw = Math.sin(t * 1.4) * 0.45 + wind * 0.35;
+  const p = px({ x: sw, y: -6.2 });
+  const fs = Math.max(12, 8.8 * u);
+
+  o.save();
+  o.translate(p.x, p.y);
+  o.rotate(Math.sin(t * 1.1) * 0.03 + wind * 0.02);
+  o.scale(k, k);
+  o.globalAlpha = k;
+  o.font = `900 ${fs}px Consolas, "Courier New", monospace`;
+  o.textAlign = 'center';
+  o.textBaseline = 'middle';
+
+  // Dark backing halo so "hi!" reads cleanly across overlapping stems
+  o.lineJoin = 'round';
+  o.lineWidth = fs * 0.36;
+  o.strokeStyle = 'rgb(0,0,0)';
+  o.strokeText('hello babygirl', 0, 0);
+
+  // Botanical warm-pink & cream gradient matching the flowers
+  const grad = o.createLinearGradient(-fs * 0.9, -fs * 0.45, fs * 0.9, fs * 0.45);
+  grad.addColorStop(0, 'rgb(255, 168, 205)');
+  grad.addColorStop(0.5, 'rgb(255, 245, 210)');
+  grad.addColorStop(1, 'rgb(210, 255, 175)');
+  o.fillStyle = grad;
+  o.fillText('hello babygirl', 0, 0);
+  o.restore();
+}
+
 // N outline points, root to tip to root
 function petalPts(L, w, pa, pb, ruf, rph, curl, cx, cy, a, out) {
   const ca = Math.cos(a), sa = Math.sin(a);
@@ -668,6 +703,7 @@ function draw(t, dt) {
   drawSprigs(t);
   for (const st of stems) drawStem(st, t);
   drawRibbon(t);
+  drawGreeting(t);
   for (const f of flowers) drawFlower(f, t, dt);
   updateParts(t, dt);
 }
