@@ -218,7 +218,9 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ch = Math.max(7, Math.round(Math.min(H / 88, W / 60)));
+
+  const minCell = W < 640 ? 5 : 7;
+  ch = Math.max(minCell, Math.round(Math.min(H / 95, W / 82)));
   font = `${ch}px Consolas, "Courier New", monospace`;
   ctx.font = font;
   cw = ctx.measureText('M').width;
@@ -418,13 +420,14 @@ function drawRibbon(t) {
   o.restore();
 }
 
-// ASCII-rendered "hi!" sign on the bouquet stems
 function drawGreeting(t) {
   const k = easeOut(clamp((t - 2.6) / 1.1)) * (1 - recede(t));
   if (k <= 0) return;
   const sw = Math.sin(t * 1.4) * 0.45 + wind * 0.35;
   const p = px({ x: sw, y: -6.2 });
-  const fs = Math.max(12, 8.8 * u);
+
+  // Pastikan tinggi huruf minimal ~22px di HP agar tiap huruf kebagian cukup sel ASCII
+  const fs = Math.max(W < 640 ? 22 : 16, 9.5 * u);
 
   o.save();
   o.translate(p.x, p.y);
@@ -435,13 +438,12 @@ function drawGreeting(t) {
   o.textAlign = 'center';
   o.textBaseline = 'middle';
 
-  // Dark backing halo so "hi!" reads cleanly across overlapping stems
+  // Outline hitam lebih tipis agar tidak memakan badan huruf di grid kecil
   o.lineJoin = 'round';
-  o.lineWidth = fs * 0.36;
+  o.lineWidth = fs * 0.22;
   o.strokeStyle = 'rgb(0,0,0)';
   o.strokeText('hello babygirl', 0, 0);
 
-  // Botanical warm-pink & cream gradient matching the flowers
   const grad = o.createLinearGradient(-fs * 0.9, -fs * 0.45, fs * 0.9, fs * 0.45);
   grad.addColorStop(0, 'rgb(255, 168, 205)');
   grad.addColorStop(0.5, 'rgb(255, 245, 210)');
