@@ -677,124 +677,183 @@
         window.addEventListener('load', updateScrollSpy);
         updateScrollSpy();
 
-        // 3. Center-Mode Organizational Carousel
-        const wrapper = document.getElementById('org-carousel-wrapper');
-        const track = document.getElementById('org-carousel-track');
-        const slides = Array.from(track.children);
-        const nextBtn = document.getElementById('org-next-btn');
-        const prevBtn = document.getElementById('org-prev-btn');
-        const dotsContainer = document.getElementById('org-carousel-dots');
+       // 3. Infinite Center-Mode Organizational Carousel
+const wrapper = document.getElementById('org-carousel-wrapper');
+const track = document.getElementById('org-carousel-track');
+const origSlides = Array.from(track.children);
+const totalOrig = origSlides.length;
+const nextBtn = document.getElementById('org-next-btn');
+const prevBtn = document.getElementById('org-prev-btn');
+const dotsContainer = document.getElementById('org-carousel-dots');
 
-        let currentIndex = 2;
-        let autoSlideTimer;
-        let startX = 0;
+// Clone 4 slide di kiri & 4 slide di kanan agar penuh di layar ultrawide sekalipun
+const CLONE_COUNT = 4;
 
-        function getDotClass(isActive) {
-            return `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                isActive 
-                ? 'w-5 bg-black dark:bg-white' 
-                : 'w-1.5 bg-gray-300 dark:bg-neutral-700 hover:bg-gray-400 dark:hover:bg-neutral-500'
-            }`;
-        }
+const leftClones = origSlides.slice(-CLONE_COUNT).map(slide => {
+    const clone = slide.cloneNode(true);
+    clone.dataset.clone = 'true';
+    return clone;
+});
+track.prepend(...leftClones);
 
-        slides.forEach((_, idx) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.ariaLabel = `Slide ${idx + 1}`;
-            dot.className = getDotClass(idx === currentIndex);
-            dot.addEventListener('click', () => {
-                goToSlide(idx);
-                resetAutoSlide();
-            });
-            dotsContainer.appendChild(dot);
+const rightClones = origSlides.slice(0, CLONE_COUNT).map(slide => {
+    const clone = slide.cloneNode(true);
+    clone.dataset.clone = 'true';
+    return clone;
+});
+track.append(...rightClones);
+
+const allSlides = Array.from(track.children);
+let currentIndex = CLONE_COUNT;
+let isTransitioning = false;
+let autoSlideTimer;
+let startX = 0;
+
+function getRealIndex(idx) {
+    return (((idx - CLONE_COUNT) % totalOrig) + totalOrig) % totalOrig;
+}
+
+function getDotClass(isActive) {
+    return `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+        isActive 
+        ? 'w-5 bg-black dark:bg-white' 
+        : 'w-1.5 bg-gray-300 dark:bg-neutral-700 hover:bg-gray-400 dark:hover:bg-neutral-500'
+    }`;
+}
+
+origSlides.forEach((_, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.ariaLabel = `Slide ${idx + 1}`;
+    dot.className = getDotClass(idx === getRealIndex(currentIndex));
+    dot.addEventListener('click', () => {
+        if (isTransitioning) return;
+        goToSlide(CLONE_COUNT + idx);
+        resetAutoSlide();
+    });
+    dotsContainer.appendChild(dot);
+});
+
+const dots = Array.from(dotsContainer.children);
+
+function applySlideStyles(instant = false) {
+    const containerWidth = track.parentElement.offsetWidth;
+    const activeSlide = allSlides[currentIndex];
+    const slideWidth = activeSlide.offsetWidth;
+
+    if (instant) {
+        track.style.transition = 'none';
+        allSlides.forEach(s => {
+            s.style.transition = 'none';
+            s.querySelector('.slide-card').style.transition = 'none';
         });
-
-        const dots = Array.from(dotsContainer.children);
-
-        function updateCarouselPosition() {
-            const containerWidth = track.parentElement.offsetWidth;
-            const activeSlide = slides[currentIndex];
-            const slideWidth = activeSlide.offsetWidth;
-
-            const centerOffset = (containerWidth / 2) - (slideWidth / 2) - (currentIndex * slideWidth);
-            track.style.transform = `translateX(${centerOffset}px)`;
-
-            slides.forEach((slide, idx) => {
-                const card = slide.querySelector('.slide-card');
-                if (idx === currentIndex) {
-                    slide.classList.remove('scale-90', 'opacity-60');
-                    slide.classList.add('scale-105', 'opacity-100', 'z-10', '-translate-y-2');
-                    card.classList.add('shadow-lg', 'ring-1', 'ring-black/15', 'dark:ring-white/20');
-                } else {
-                    slide.classList.remove('scale-105', 'opacity-100', 'z-10', '-translate-y-2');
-                    slide.classList.add('scale-90', 'opacity-60');
-                    card.classList.remove('shadow-lg', 'ring-1', 'ring-black/15', 'dark:ring-white/20');
-                }
-            });
-
-            dots.forEach((dot, idx) => {
-                dot.className = getDotClass(idx === currentIndex);
-            });
-        }
-
-        function goToSlide(index) {
-            if (index < 0) {
-                currentIndex = slides.length - 1;
-            } else if (index >= slides.length) {
-                currentIndex = 0;
-            } else {
-                currentIndex = index;
-            }
-            updateCarouselPosition();
-        }
-
-        function startAutoSlide() {
-            autoSlideTimer = setInterval(() => {
-                goToSlide(currentIndex + 1);
-            }, 5500);
-        }
-
-        function stopAutoSlide() {
-            clearInterval(autoSlideTimer);
-        }
-
-        function resetAutoSlide() {
-            stopAutoSlide();
-            startAutoSlide();
-        }
-
-        nextBtn.addEventListener('click', () => {
-            goToSlide(currentIndex + 1);
-            resetAutoSlide();
+    } else {
+        track.style.transition = '';
+        allSlides.forEach(s => {
+            s.style.transition = '';
+            s.querySelector('.slide-card').style.transition = '';
         });
+    }
 
-        prevBtn.addEventListener('click', () => {
-            goToSlide(currentIndex - 1);
-            resetAutoSlide();
+    const centerOffset = (containerWidth / 2) - (slideWidth / 2) - (currentIndex * slideWidth);
+    track.style.transform = `translateX(${centerOffset}px)`;
+
+    allSlides.forEach((slide, idx) => {
+        const card = slide.querySelector('.slide-card');
+        if (idx === currentIndex) {
+            slide.classList.remove('scale-90', 'opacity-60');
+            slide.classList.add('scale-105', 'opacity-100', 'z-10', '-translate-y-2');
+            card.classList.add('shadow-lg', 'ring-1', 'ring-black/15', 'dark:ring-white/20');
+        } else {
+            slide.classList.remove('scale-105', 'opacity-100', 'z-10', '-translate-y-2');
+            slide.classList.add('scale-90', 'opacity-60');
+            card.classList.remove('shadow-lg', 'ring-1', 'ring-black/15', 'dark:ring-white/20');
+        }
+    });
+
+    const realIdx = getRealIndex(currentIndex);
+    dots.forEach((dot, idx) => {
+        dot.className = getDotClass(idx === realIdx);
+    });
+
+    if (instant) {
+        void track.offsetWidth; // Force reflow sebelum mengembalikan transisi
+        track.style.transition = '';
+        allSlides.forEach(s => {
+            s.style.transition = '';
+            s.querySelector('.slide-card').style.transition = '';
         });
+    }
+}
 
-        wrapper.addEventListener('mouseenter', stopAutoSlide);
-        wrapper.addEventListener('mouseleave', startAutoSlide);
-        window.addEventListener('resize', updateCarouselPosition);
+function goToSlide(index) {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    currentIndex = index;
+    applySlideStyles(false);
+}
 
-        wrapper.addEventListener('touchstart', (e) => {
-            startX = e.touches[0].clientX;
-            stopAutoSlide();
-        }, { passive: true });
+// Silent snap ke slide asli saat masuk zona clone
+track.addEventListener('transitionend', (e) => {
+    if (e.target !== track || e.propertyName !== 'transform') return;
+    isTransitioning = false;
 
-        wrapper.addEventListener('touchend', (e) => {
-            const endX = e.changedTouches[0].clientX;
-            const diff = startX - endX;
-            if (diff > 40) goToSlide(currentIndex + 1);
-            else if (diff < -40) goToSlide(currentIndex - 1);
-            startAutoSlide();
-        });
+    if (currentIndex < CLONE_COUNT) {
+        currentIndex += totalOrig;
+        applySlideStyles(true);
+    } else if (currentIndex >= CLONE_COUNT + totalOrig) {
+        currentIndex -= totalOrig;
+        applySlideStyles(true);
+    }
+});
 
-        window.addEventListener('load', () => {
-            updateCarouselPosition();
-            startAutoSlide();
-        });
-        updateCarouselPosition();
+function startAutoSlide() {
+    autoSlideTimer = setInterval(() => {
+        goToSlide(currentIndex + 1);
+    }, 5500);
+}
+
+function stopAutoSlide() {
+    clearInterval(autoSlideTimer);
+}
+
+function resetAutoSlide() {
+    stopAutoSlide();
+    startAutoSlide();
+}
+
+nextBtn.addEventListener('click', () => {
+    goToSlide(currentIndex + 1);
+    resetAutoSlide();
+});
+
+prevBtn.addEventListener('click', () => {
+    goToSlide(currentIndex - 1);
+    resetAutoSlide();
+});
+
+wrapper.addEventListener('mouseenter', stopAutoSlide);
+wrapper.addEventListener('mouseleave', startAutoSlide);
+window.addEventListener('resize', () => applySlideStyles(true));
+
+wrapper.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    stopAutoSlide();
+}, { passive: true });
+
+wrapper.addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+    if (diff > 40) goToSlide(currentIndex + 1);
+    else if (diff < -40) goToSlide(currentIndex - 1);
+    startAutoSlide();
+});
+
+window.addEventListener('load', () => {
+    applySlideStyles(true);
+    startAutoSlide();
+});
+applySlideStyles(true);
         
         // 4. Idle Center Popup ("Backburner" - NIKI)
         const idleModal = document.getElementById('idle-modal');
