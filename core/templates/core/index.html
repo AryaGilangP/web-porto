@@ -20,74 +20,7 @@
 </head>
 <body class="bg-[#f9f9f9] dark:bg-[#0a0a0a] text-[#111111] dark:text-[#ededed] font-sans antialiased transition-colors duration-300">
 
-    <!-- Sticky Responsive Navbar -->
-    <nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center">
-            <!-- Brand / Logo -->
-            <a href="#home" class="flex items-center space-x-3 shrink-0 group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-700 shrink-0 shadow-sm">
-                    <img src="{% static 'core/images/gojo.jpeg' %}" 
-                        alt="Arya Gilang P." 
-                        class="w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-300">
-                </div>
-                <div>
-                    <span class="font-bold block text-base sm:text-lg leading-tight">Arya Gilang P.</span>
-                    <span class="hidden sm:inline-block text-xs text-gray-500 dark:text-neutral-400 border border-gray-300 dark:border-neutral-700 rounded px-1.5 py-0.5 bg-white dark:bg-neutral-900 mt-0.5">Information Systems Student</span>
-                </div>
-            </a>
-            
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center space-x-7 font-medium text-gray-600 dark:text-neutral-400 text-sm">
-                <a href="#home" data-nav-target="home" class="nav-spy-link font-bold text-black dark:text-white hover:text-black dark:hover:text-white transition">Home</a>
-                <a href="#projects" data-nav-target="projects" class="nav-spy-link hover:text-black dark:hover:text-white transition">Projects</a>
-                <a href="#experience" data-nav-target="experience" class="nav-spy-link hover:text-black dark:hover:text-white transition">Experience</a>
-                <a href="{% url 'about' %}" class="text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400 transition">About</a>
-                
-                <!-- Theme Toggle Button (Desktop) -->
-                <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
-                    <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                    </svg>
-                </button>
-
-                <a href="#contact" class="text-black dark:text-white border border-black dark:border-neutral-600 rounded-md px-4 py-1.5 bg-white dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Get in touch</a>
-            </div>
-
-            <!-- Mobile Controls (Theme Toggle + Hamburger) -->
-            <div class="flex items-center space-x-2 md:hidden">
-                <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300" aria-label="Toggle Dark Mode">
-                    <svg class="hidden dark:block w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    <svg class="block dark:hidden w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                    </svg>
-                </button>
-
-                <button id="mobile-menu-btn" type="button" class="p-2 rounded-md text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus:outline-none" aria-label="Toggle Menu">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- Mobile Dropdown Menu -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 pt-3 pb-5 space-y-2 shadow-lg">
-            <a href="#home" data-nav-target="home" class="nav-spy-link mobile-link block py-2 text-base font-bold text-black dark:text-white hover:text-black dark:hover:text-white">Home</a>
-            <a href="#projects" data-nav-target="projects" class="nav-spy-link mobile-link block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Projects</a>
-            <a href="#experience" data-nav-target="experience" class="nav-spy-link mobile-link block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Experience</a>
-            <a href="{% url 'about' %}" class="mobile-link block py-2 text-base font-medium text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400">About</a>
-            <div class="pt-2">
-                <a href="#contact" class="mobile-link block w-full text-center bg-black dark:bg-white text-white dark:text-black text-sm font-medium px-4 py-2.5 rounded-md">
-                    Get in touch
-                </a>
-            </div>
-        </div>
-    </nav>
+{% include 'core/navbar.html' %}
 
     <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-8">
@@ -568,7 +501,7 @@
             </div>
 
             <p class="text-xs font-mono text-gray-400 dark:text-neutral-500 text-center">
-                &copy; 2026 Arya Gilang P. Built with Love.
+                &copy; Built with GPT, Claude, Gemini, and a little bit of love.
             </p>
         </div>
     </footer>

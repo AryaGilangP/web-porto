@@ -20,23 +20,7 @@
 </head>
 <body class="bg-[#f9f9f9] dark:bg-[#0a0a0a] text-[#111111] dark:text-[#ededed] font-sans antialiased transition-colors duration-300">
 
-    <!-- Minimal Detail Nav Bar -->
-    <nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center gap-3">
-            <a href="{% url 'index' %}#projects" class="text-xs sm:text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
-                &larr; Back to Home
-            </a>
-
-            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
-                <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-            </button>
-        </div>
-    </nav>
+{% include 'core/navbar.html' %}
 
     <!-- Main Detail Layout -->
     <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12">

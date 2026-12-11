@@ -1,0 +1,154 @@
+{% load static %}
+<nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
+    {% if request.resolver_match.url_name == 'project_detail' %}
+    <!-- Minimal Detail Nav Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center gap-3">
+        <a href="{% url 'index' %}#projects" class="text-xs sm:text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition">
+            &larr; Back to Home
+        </a>
+
+        <div class="flex items-center space-x-2.5">
+            <!-- Live JKT Clock -->
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-xs text-gray-600 dark:text-neutral-400 select-none">
+                <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                <span>JKT</span>
+                <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
+            </div>
+
+            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
+                <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Full Responsive Navbar (Index & About) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center">
+        <!-- Brand / Logo -->
+        <a href="{% if request.resolver_match.url_name == 'index' %}#home{% else %}{% url 'index' %}{% endif %}" class="flex items-center space-x-3 shrink-0 group">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-700 shrink-0 shadow-sm">
+                <img src="{% static 'core/images/gojo.jpeg' %}" 
+                    alt="Arya Gilang P." 
+                    class="w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-300">
+            </div>
+            <div>
+                <span class="font-bold block text-base sm:text-lg leading-tight">Arya Gilang P.</span>
+                <span class="hidden sm:inline-block text-xs text-gray-500 dark:text-neutral-400 border border-gray-300 dark:border-neutral-700 rounded px-1.5 py-0.5 bg-white dark:bg-neutral-900 mt-0.5">Information Systems Student</span>
+            </div>
+        </a>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex items-center space-x-6 font-medium text-gray-600 dark:text-neutral-400 text-sm">
+            {% if request.resolver_match.url_name == 'index' %}
+                <a href="#home" data-nav-target="home" class="nav-spy-link font-bold text-black dark:text-white hover:text-black dark:hover:text-white transition">Home</a>
+                <a href="#projects" data-nav-target="projects" class="nav-spy-link hover:text-black dark:hover:text-white transition">Projects</a>
+                <a href="#experience" data-nav-target="experience" class="nav-spy-link hover:text-black dark:hover:text-white transition">Experience</a>
+                <a href="{% url 'about' %}" class="text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400 transition">About</a>
+            {% else %}
+                <a href="{% url 'index' %}#home" class="hover:text-black dark:hover:text-white transition">Home</a>
+                <a href="{% url 'index' %}#projects" class="hover:text-black dark:hover:text-white transition">Projects</a>
+                <a href="{% url 'index' %}#experience" class="hover:text-black dark:hover:text-white transition">Experience</a>
+                <a href="{% url 'about' %}" class="font-bold text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400 transition">About</a>
+            {% endif %}
+
+            <!-- Live JKT Clock (Desktop) -->
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-xs text-gray-600 dark:text-neutral-400 select-none">
+                <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                <span>JKT</span>
+                <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
+            </div>
+
+            <!-- Theme Toggle Button (Desktop) -->
+            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
+                <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <a href="{% if request.resolver_match.url_name == 'index' %}#contact{% else %}{% url 'index' %}#contact{% endif %}" class="text-black dark:text-white border border-black dark:border-neutral-600 rounded-md px-4 py-1.5 bg-white dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Get in touch</a>
+        </div>
+
+        <!-- Mobile Controls (Live Clock + Theme Toggle + Hamburger) -->
+        <div class="flex items-center space-x-2 md:hidden">
+            <!-- Live JKT Clock (Mobile) -->
+            <div class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-[11px] text-gray-600 dark:text-neutral-400 select-none">
+                <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                <span>JKT</span>
+                <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
+            </div>
+
+            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300" aria-label="Toggle Dark Mode">
+                <svg class="hidden dark:block w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="block dark:hidden w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <button id="mobile-menu-btn" type="button" class="p-2 rounded-md text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus:outline-none" aria-label="Toggle Menu">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+        {% if request.resolver_match.url_name == 'index' %}
+            <a href="#home" data-nav-target="home" class="nav-spy-link mobile-link block py-2 text-base font-bold text-black dark:text-white hover:text-black dark:hover:text-white">Home</a>
+            <a href="#projects" data-nav-target="projects" class="nav-spy-link mobile-link block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Projects</a>
+            <a href="#experience" data-nav-target="experience" class="nav-spy-link mobile-link block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Experience</a>
+            <a href="{% url 'about' %}" class="mobile-link block py-2 text-base font-medium text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400">About</a>
+            <div class="pt-2">
+                <a href="#contact" class="mobile-link block w-full text-center bg-black dark:bg-white text-white dark:text-black text-sm font-medium px-4 py-2.5 rounded-md">
+                    Get in touch
+                </a>
+            </div>
+        {% else %}
+            <a href="{% url 'index' %}#home" class="block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Home</a>
+            <a href="{% url 'index' %}#projects" class="block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Projects</a>
+            <a href="{% url 'index' %}#experience" class="block py-2 text-base font-medium text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white">Experience</a>
+            <a href="{% url 'about' %}" class="block py-2 text-base font-bold text-green-600 dark:text-green-400 hover:text-green-600 dark:hover:text-green-400">About</a>
+            <div class="pt-2">
+                <a href="{% url 'index' %}#contact" class="block w-full text-center bg-black dark:bg-white text-white dark:text-black text-sm font-medium px-4 py-2.5 rounded-md">
+                    Get in touch
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</nav>
+
+<script>
+    (function () {
+        const clockEls = document.querySelectorAll('.jkt-clock-time');
+        const formatter = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+
+        function updateJakartaClock() {
+            const nowStr = formatter.format(new Date());
+            clockEls.forEach(el => {
+                if (el.textContent !== nowStr) {
+                    el.textContent = nowStr;
+                }
+            });
+        }
+
+        updateJakartaClock();
+        setInterval(updateJakartaClock, 1000);
+    })();
+</script>
