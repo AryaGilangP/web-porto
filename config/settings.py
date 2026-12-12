@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-7=i1@@!6-%#6#5&9fxk()k$d95pd8na*^9mvjgiymcq98cs42s'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
@@ -117,15 +117,19 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-# config/settings.py (Bagian paling bawah)
-
-# config/settings.py (Bagian paling bawah)
-
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static_deployed')
+STATIC_ROOT = BASE_DIR / 'staticfiles_build' / 'static'
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'core', 'static'),
-]
+# Gunakan CompressedStaticFilesStorage atau CompressedManifestStaticFilesStorage
+# agar WhiteNoise mengompresi aset & memberi header Cache-Control jangka panjang untuk CDN Vercel
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
-WHITENOISE_USE_FINDERS = True
+# Cache file statis di browser & CDN Vercel selama 1 tahun (31536000 detik)
+WHITENOISE_MAX_AGE = 31536000
