@@ -120,16 +120,14 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles_build' / 'static'
 
-# Gunakan CompressedStaticFilesStorage atau CompressedManifestStaticFilesStorage
-# agar WhiteNoise mengompresi aset & memberi header Cache-Control jangka panjang untuk CDN Vercel
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
-# Cache file statis di browser & CDN Vercel selama 1 tahun (31536000 detik)
+WHITENOISE_USE_FINDERS = True
 WHITENOISE_MAX_AGE = 31536000
