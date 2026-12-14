@@ -41,6 +41,37 @@
         .vinyl-disc.is-playing {
             animation-play-state: running;
         }
+
+        /* Full-Cover Interactive King (Center) & 4 Queens Playing Cards */
+        .cover-card {
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            transform-origin: 50% 135%;
+        }
+
+        /* Default resting fan: 2 Queens left, King in the middle, 2 Queens right */
+        .cover-card-1 { transform: rotate(-16deg) translate(-28px, 5px); z-index: 1; }
+        .cover-card-2 { transform: rotate(-8deg) translate(-14px, 1px); z-index: 2; }
+        .cover-card-3 { transform: rotate(0deg) translate(0px, -4px); z-index: 10; }
+        .cover-card-4 { transform: rotate(8deg) translate(14px, 1px); z-index: 2; }
+        .cover-card-5 { transform: rotate(16deg) translate(28px, 5px); z-index: 1; }
+
+        /* Hover ("once floated"): cards spread outwards symmetrically around the King */
+        #card-cover-overlay:hover .cover-card-1 { transform: rotate(-32deg) translate(-66px, 16px); }
+        #card-cover-overlay:hover .cover-card-2 { transform: rotate(-16deg) translate(-34px, 4px); }
+        #card-cover-overlay:hover .cover-card-3 { transform: rotate(0deg) translate(0px, -10px) scale(1.03); }
+        #card-cover-overlay:hover .cover-card-4 { transform: rotate(16deg) translate(34px, 4px); }
+        #card-cover-overlay:hover .cover-card-5 { transform: rotate(32deg) translate(66px, 16px); }
+
+        /* Revealed state: cards fling outwards & fade away */
+        #card-cover-overlay.is-revealed {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #card-cover-overlay.is-revealed .cover-card-1 { transform: rotate(-55deg) translate(-155px, 55px) scale(0.9); }
+        #card-cover-overlay.is-revealed .cover-card-2 { transform: rotate(-30deg) translate(-85px, 38px) scale(0.9); }
+        #card-cover-overlay.is-revealed .cover-card-3 { transform: rotate(0deg) translate(0px, -40px) scale(0.92); }
+        #card-cover-overlay.is-revealed .cover-card-4 { transform: rotate(30deg) translate(85px, 38px) scale(0.9); }
+        #card-cover-overlay.is-revealed .cover-card-5 { transform: rotate(55deg) translate(155px, 55px) scale(0.9); }
     </style>
 </head>
 <body class="bg-[#f9f9f9] dark:bg-[#0a0a0a] text-[#111111] dark:text-[#ededed] font-sans antialiased transition-colors duration-300">
@@ -73,10 +104,10 @@
             <div class="w-full md:w-7/12 space-y-8 sm:space-y-10">
                 
                 <!-- Landscape Profile Carousel -->
-                <div class="space-y-2.5">
-                    <div class="relative w-full h-56 sm:h-72 bg-gray-200 dark:bg-neutral-800 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm select-none">
+                <div class="space-y-3">
+                    <div class="relative w-full h-56 sm:h-72 bg-gray-100 dark:bg-neutral-900 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm select-none">
                         
-                        <!-- Slides Container -->
+                        <!-- Slides Container (Clean Photos — no buttons obstructing the image!) -->
                         <div id="profile-slides">
                             <!-- Slide 0 -->
                             <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-100 z-10">
@@ -99,21 +130,102 @@
                             </div>
                         </div>
 
-                        <!-- Tombol Prev (<) -->
+                        <!-- Full-Screen King (Center) & 4 Queens Playing Card Cover Overlay -->
+                        <div id="card-cover-overlay" role="button" tabindex="0" aria-label="Tap to reveal photo"
+                             class="group absolute inset-0 z-20 bg-neutral-200/75 dark:bg-neutral-900/75 backdrop-blur-md flex flex-col items-center justify-center cursor-pointer transition-all duration-500">
+                            
+                            <!-- Subtle radial glow behind the deck -->
+                            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.08)_0%,transparent_65%)] dark:bg-[radial-gradient(circle_at_center,rgba(74,222,128,0.12)_0%,transparent_65%)] opacity-70 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+                            <!-- Large Fanned 5-Card Deck (2 Queens Left · King Center · 2 Queens Right) -->
+                            <div class="relative w-48 h-32 sm:w-60 sm:h-40 flex items-center justify-center mt-1">
+                                
+                                <!-- Card 1 (Far Left): Queen of Spades (Light: Black Suit | Dark: White Suit) -->
+                                <div class="cover-card cover-card-1 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-neutral-900/85 dark:border-white/75 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-white">
+                                        <div>Q</div>
+                                        <div class="text-[11px] sm:text-xs">♠</div>
+                                    </div>
+                                    <div class="self-center text-2xl sm:text-3xl text-neutral-950 dark:text-white">♠</div>
+                                    <div class="font-mono text-[10px] font-bold text-neutral-900 dark:text-white self-end rotate-180 leading-none">Q♠</div>
+                                </div>
+
+                                <!-- Card 2 (Inner Left): Queen of Hearts (Light: Red Suit | Dark: Green Suit) -->
+                                <div class="cover-card cover-card-2 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-red-600/85 dark:border-emerald-400/80 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-red-600 dark:text-emerald-400">
+                                        <div>Q</div>
+                                        <div class="text-[11px] sm:text-xs">♥</div>
+                                    </div>
+                                    <div class="self-center text-2xl sm:text-3xl text-red-600 dark:text-emerald-400">♥</div>
+                                    <div class="font-mono text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">Q♥</div>
+                                </div>
+
+                                <!-- Card 3 (CENTER): King of Spades (Hero Card) -->
+                                <div class="cover-card cover-card-3 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-950 border-2 border-neutral-950 dark:border-emerald-400 shadow-[0_14px_34px_rgba(0,0,0,0.22)] dark:shadow-[0_14px_36px_rgba(16,185,129,0.22)] p-2 flex flex-col justify-between">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-emerald-400">
+                                        <div>K</div>
+                                        <div class="text-[11px] sm:text-xs">♠</div>
+                                    </div>
+                                    <div class="self-center text-3xl sm:text-4xl text-neutral-950 dark:text-emerald-400">♠</div>
+                                    <div class="font-mono text-xs font-extrabold text-neutral-950 dark:text-emerald-400 self-end rotate-180 leading-none">K♠</div>
+                                </div>
+
+                                <!-- Card 4 (Inner Right): Queen of Diamonds (Light: Red Suit | Dark: Green Suit) -->
+                                <div class="cover-card cover-card-4 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-red-600/85 dark:border-emerald-400/80 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-red-600 dark:text-emerald-400">
+                                        <div>Q</div>
+                                        <div class="text-[11px] sm:text-xs">♦</div>
+                                    </div>
+                                    <div class="self-center text-2xl sm:text-3xl text-red-600 dark:text-emerald-400">♦</div>
+                                    <div class="font-mono text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">Q♦</div>
+                                </div>
+
+                                <!-- Card 5 (Far Right): Queen of Clubs (Light: Black Suit | Dark: White Suit) -->
+                                <div class="cover-card cover-card-5 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-neutral-900/85 dark:border-white/75 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-white">
+                                        <div>Q</div>
+                                        <div class="text-[11px] sm:text-xs">♣</div>
+                                    </div>
+                                    <div class="self-center text-2xl sm:text-3xl text-neutral-950 dark:text-white">♣</div>
+                                    <div class="font-mono text-[10px] font-bold text-neutral-900 dark:text-white self-end rotate-180 leading-none">Q♣</div>
+                                </div>
+                            </div>
+
+                            <!-- Hover Prompt ("tap to reveal" once floated) -->
+                            <div class="mt-3 sm:mt-4 h-6 flex items-center justify-center">
+                                <span class="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 group-hover:border-red-600/50 dark:group-hover:border-emerald-400/50 font-mono text-[11px] font-semibold tracking-wider uppercase text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-emerald-400 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                                    tap to reveal
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls Bar Under the Image (Prev/Next + Card Hand Toggle replacing grey dots) -->
+                    <div class="flex items-center justify-between gap-3 pt-0.5">
+                        <!-- Prev (<) Button -->
                         <button id="profile-prev-btn" type="button" aria-label="Previous photo"
-                            class="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-black/60 hover:bg-black text-white border border-white/20 w-8 h-8 rounded-full backdrop-blur-sm flex items-center justify-center font-mono font-bold text-xs transition cursor-pointer">
+                            class="bg-white dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-800 dark:text-neutral-200 border border-gray-200 dark:border-neutral-800 w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition active:scale-95 cursor-pointer shadow-xs">
                             &lt;
                         </button>
 
-                        <!-- Tombol Next (>) -->
+                        <!-- Center Card-Hand Toggle (King in middle; Light: Black & Red | Dark: White & Green) -->
+                        <button id="card-hand-toggle" type="button" title="Cover / reveal photo with cards"
+                            class="group inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 border border-gray-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-emerald-400/50 font-mono text-xs transition active:scale-95 cursor-pointer shadow-2xs">
+                            <span class="text-neutral-400 dark:text-neutral-500">[</span>
+                            <span class="text-neutral-950 dark:text-white font-semibold">♠Q</span>
+                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♥Q</span>
+                            <span class="text-neutral-950 dark:text-emerald-400 font-extrabold px-0.5">· ♠K ·</span>
+                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♦Q</span>
+                            <span class="text-neutral-950 dark:text-white font-semibold">♣Q</span>
+                            <span class="text-neutral-400 dark:text-neutral-500">]</span>
+                        </button>
+
+                        <!-- Next (>) Button -->
                         <button id="profile-next-btn" type="button" aria-label="Next photo"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-black/60 hover:bg-black text-white border border-white/20 w-8 h-8 rounded-full backdrop-blur-sm flex items-center justify-center font-mono font-bold text-xs transition cursor-pointer">
+                            class="bg-white dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-800 dark:text-neutral-200 border border-gray-200 dark:border-neutral-800 w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition active:scale-95 cursor-pointer shadow-xs">
                             &gt;
                         </button>
                     </div>
-
-                    <!-- Dots Indicator -->
-                    <div id="profile-carousel-dots" class="flex justify-center items-center gap-1.5"></div>
                 </div>
 
                 <!-- Personal Info Table (Location, Education, Status) -->
@@ -460,23 +572,22 @@
             });
         }
 
-        // 3. Landscape Profile Carousel (Prev/Next + Dots)
+        // 3. Landscape Profile Carousel + Full-Cover King & 4 Queens Reveal
         const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
         const profilePrevBtn = document.getElementById('profile-prev-btn');
         const profileNextBtn = document.getElementById('profile-next-btn');
-        const profileDotsContainer = document.getElementById('profile-carousel-dots');
+        const cardCoverOverlay = document.getElementById('card-cover-overlay');
+        const cardHandToggle = document.getElementById('card-hand-toggle');
 
         let profileIdx = 0;
+        let isCardsRevealed = false;
 
-        profileSlides.forEach((_, idx) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.ariaLabel = `Photo ${idx + 1}`;
-            dot.className = `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-5 bg-black dark:bg-white' : 'w-1.5 bg-gray-300 dark:bg-neutral-700'}`;
-            dot.addEventListener('click', () => showProfileSlide(idx));
-            profileDotsContainer.appendChild(dot);
-        });
-        const profileDots = Array.from(profileDotsContainer.children);
+        function setCardCoverState(revealed) {
+            isCardsRevealed = revealed;
+            if (!cardCoverOverlay) return;
+            cardCoverOverlay.classList.toggle('is-revealed', revealed);
+            cardCoverOverlay.setAttribute('aria-hidden', revealed ? 'true' : 'false');
+        }
 
         function showProfileSlide(index) {
             if (index < 0) profileIdx = profileSlides.length - 1;
@@ -490,18 +601,35 @@
                 slide.classList.toggle('opacity-0', !active);
                 slide.classList.toggle('pointer-events-none', !active);
             });
+        }
 
-            profileDots.forEach((dot, idx) => {
-                dot.className = `h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === profileIdx 
-                    ? 'w-5 bg-black dark:bg-white' 
-                    : 'w-1.5 bg-gray-300 dark:bg-neutral-700 hover:bg-gray-400 dark:hover:bg-neutral-500'
-                }`;
+        // Clicking or pressing Enter/Space on the full-screen card overlay reveals the photos
+        if (cardCoverOverlay) {
+            cardCoverOverlay.addEventListener('click', () => setCardCoverState(true));
+            cardCoverOverlay.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setCardCoverState(true);
+                }
             });
         }
 
-        profilePrevBtn.addEventListener('click', () => showProfileSlide(profileIdx - 1));
-        profileNextBtn.addEventListener('click', () => showProfileSlide(profileIdx + 1));
+        // Clicking [ ♠Q ♥Q · ♠K · ♦Q ♣Q ] below the image toggles the card cover back over the picture
+        if (cardHandToggle) {
+            cardHandToggle.addEventListener('click', () => {
+                setCardCoverState(!isCardsRevealed);
+            });
+        }
+
+        // Prev/Next buttons below the image also automatically reveal if clicked while covered
+        profilePrevBtn.addEventListener('click', () => {
+            if (!isCardsRevealed) setCardCoverState(true);
+            showProfileSlide(profileIdx - 1);
+        });
+        profileNextBtn.addEventListener('click', () => {
+            if (!isCardsRevealed) setCardCoverState(true);
+            showProfileSlide(profileIdx + 1);
+        });
 
         // 4. CSS Vinyl + Audio Preview Controller
         const vinylCards = document.querySelectorAll('.vinyl-card');
