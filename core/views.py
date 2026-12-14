@@ -111,6 +111,9 @@ def about(request):
 def flower(request):
     return render(request, 'core/flower.html')
 
+def letter(request):
+    return render(request, 'core/letter.html')
+
 def get_reactions():
     for item in DEFAULT_REACTIONS:
         PortfolioReaction.objects.get_or_create(

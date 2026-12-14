@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You Page</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #060608;
+    color: #ededed;
+    font-family: 'Consolas', 'Courier New', ui-monospace, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  .stage {
+    position: relative;
+    background: #0a0a0d;
+    border: 1px solid #1f1f26;
+    border-radius: 14px;
+    padding: 16px 18px 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* Pure ASCII grid container */
+  #ascii-grid {
+    font-size: clamp(7.5px, 1.35vw, 11.5px);
+    line-height: 1.18;
+    letter-spacing: 0.08em;
+    white-space: pre;
+    user-select: text;
+    text-shadow: 0 0 6px currentColor;
+  }
+
+  /* Interactive pointer hint on the envelope seal */
+  #ascii-grid.can-click { cursor: pointer; }
+
+  /* Clean minimal footer */
+  .hud {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #222229;
+    font-size: 12px;
+    color: #888892;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hud-accent { color: #ff66c7; }
+  .hud-btn {
+    background: #141419;
+    color: #d4d4dc;
+    border: 1px solid #2c2c36;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .hud-btn:hover { border-color: #ff66c7; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <pre id="ascii-grid" aria-label="ASCII Flower Animation"></pre>
+
+  <div class="hud">
+    <span id="hud-state" class="hud-accent">letter · sealed</span>
+    <button id="replay-btn" class="hud-btn" type="button">replay</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Grid dimensions (pure ASCII cells)
+  const COLS = 84;
+  const ROWS = 46;
+  const DURATION = 17.0;
+
+  // Timeline (seconds)
+  const T_ENVELOPE = 0.2;
+  const T_HEART = 2.0;
+  const T_CLICK = 4.2;
+  const T_FLAP = 4.5;
+  const T_DISSOLVE = 6.0;
+  const T_STEM = 6.6;
+  const T_BLOOM = 7.8;
+  const T_WORD = 11.2;
+
+  const LEVELS = [".,:'`", ";-~=+<>", "()[]{}|/\\", "aeonuvxzcsr", "$&8%#@B0QS"];
+  const EC = Math.floor(COLS / 2);
+  const ER = 21;
+  const EW = 30;
+  const EH = 11;
+  const TIP = 0.58;
+
+  // 5x7 ASCII banner glyphs for "FOR YOU"
+  const ASCII_GLYPHS = {
+    "F": [
+      "#####",
+      "#....",
+      "#....",
+      "####.",
+      "#....",
+      "#....",
+      "#...."
+    ],
+    "O": [
+      ".###.",
+      "#...#",
+      "#...#",
+      "#...#",
+      "#...#",
+      "#...#",
+      ".###."
+    ],
+    "R": [
+      "####.",
+      "#...#",
+      "#...#",
+      "####.",
+      "#.#..",
+      "#..#.",
+      "#...#"
+    ],
+    "Y": [
+      "#...#",
+      "#...#",
+      ".#.#.",
+      "..#..",
+      "..#..",
+      "..#..",
+      "..#.."
+    ],
+    "U": [
+      "#...#",
+      "#...#",
+      "#...#",
+      "#...#",
+      "#...#",
+      "#...#",
+      ".###."
+    ],
+    " ": [
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "..."
+    ]
+  };
+
+  // Prebuild "FOR YOU" ASCII text grid coordinates
+  const WORD_TEXT = "FOR YOU";
+  const wordRows = Array.from({ length: 7 }, () => "");
+  for (let i = 0; i < WORD_TEXT.length; i++) {
+    const glyph = ASCII_GLYPHS[WORD_TEXT[i]];
+    for (let r = 0; r < 7; r++) {
+      wordRows[r] += glyph[r] + (i < WORD_TEXT.length - 1 ? "." : "");
+    }
+  }
+  const WORD_W = wordRows[0].length;
+  const WORD_START_C = Math.floor((COLS - WORD_W) / 2);
+  const WORD_START_R = 37;
+
+  const gridEl = document.getElementById("ascii-grid");
+  const hudState = document.getElementById("hud-state");
+  const replayBtn = document.getElementById("replay-btn");
+
+  const smooth = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+
+  // Deterministic noise & velocities per cell
+  const noise = new Float32Array(ROWS * COLS);
+  const velX = new Float32Array(ROWS * COLS);
+  const velY = new Float32Array(ROWS * COLS);
+  const birth = new Float32Array(ROWS * COLS);
+  const melt = new Float32Array(ROWS * COLS);
+
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const i = r * COLS + c;
+      const n = rand();
+      noise[i] = n;
+      const dist = Math.hypot((c - EC) / EW, (r - ER) / EH);
+      birth[i] = T_ENVELOPE + 1.5 * (c - EC + EW) / (2 * EW) + 0.25 * n;
+      melt[i] = T_DISSOLVE + 0.95 * dist + 0.3 * n;
+      velX[i] = (c - EC) * 0.08 + (rand() - 0.5) * 3.0;
+      velY[i] = (r - ER) * 0.06 + (rand() - 1.2) * 2.5;
+    }
+  }
+
+  // Precompute 3D parametric rose points
+  const rosePts = [];
+  const U_STEPS = 32;
+  const V_STEPS = 420;
+  for (let vi = 0; vi < V_STEPS; vi++) {
+    const th = -2 * Math.PI + (17 * Math.PI * vi) / (V_STEPS - 1);
+    const phi = (Math.PI / 2) * Math.exp(-th / (8 * Math.PI));
+    const modTerm = ((3.6 * th) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    const X = 1 - 0.5 * Math.pow((5 / 4) * Math.pow(1 - modTerm / Math.PI, 2) - 0.25, 2);
+    for (let ui = 0; ui < U_STEPS; ui++) {
+      const x = ui / (U_STEPS - 1);
+      const y = 1.95653 * x * x * Math.pow(1.27689 * x - 1, 2) * Math.sin(phi);
+      const r = X * (x * Math.sin(phi) + y * Math.cos(phi));
+      const h = X * (x * Math.cos(phi) - y * Math.sin(phi));
+      rosePts.push({
+        px: r * Math.sin(th),
+        py: h,
+        pz: r * Math.cos(th),
+        th,
+        rim: x,
+        seed: Math.floor(rand() * 100)
+      });
+    }
+  }
+
+  // Stars
+  const stars = Array.from({ length: 90 }, () => ({
+    r: Math.floor(rand() * ROWS),
+    c: Math.floor(rand() * COLS),
+    ph: rand() * 6.28,
+    ch: [".", "·", "+", "*"][Math.floor(rand() * 4)]
+  }));
+
+  const charGrid = new Array(ROWS * COLS);
+  const colorGrid = new Array(ROWS * COLS);
+
+  function put(r, c, ch, col, onlyEmpty = false) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    const idx = r * COLS + c;
+    if (onlyEmpty && charGrid[idx] !== " ") return;
+    charGrid[idx] = ch;
+    colorGrid[idx] = col;
+  }
+
+  function rgb(r, g, b) {
+    return `rgb(${Math.min(255, Math.max(0, r | 0))},${Math.min(255, Math.max(0, g | 0))},${Math.min(255, Math.max(0, b | 0))})`;
+  }
+
+  function renderFrame(t) {
+    charGrid.fill(" ");
+    colorGrid.fill("");
+
+    const opening = smooth(T_FLAP, T_FLAP + 1.1, t);
+
+    // 1. Envelope + dissolve particles
+    if (t < T_DISSOLVE + 2.8) {
+      const tip = TIP * (1 - 2 * opening);
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const i = r * COLS + c;
+          const u = (c - EC) / EW;
+          const v = (r - (ER - EH)) / (2 * EH);
+          const inside = Math.abs(u) <= 1 && v >= 0 && v <= 1;
+          const topEdge = TIP * (1 - Math.abs(u));
+          const bottomEdge = 1 - 0.45 * (1 - Math.abs(u));
+
+          let flap = false;
+          if (tip >= 0) {
+            flap = Math.abs(u) <= 1 && v >= 0 && v < tip * (1 - Math.abs(u));
+          } else {
+            flap = Math.abs(u) <= 1 && v < 0 && v > tip * (1 - Math.abs(u));
+          }
+
+          if (!(inside || flap)) continue;
+          const age = t - birth[i];
+          if (age < 0) continue;
+
+          let lum = 0.5;
+          if (inside && v > bottomEdge) lum = 0.34;
+          if (inside && v < topEdge) lum = opening === 0 ? 0.62 : 0.25;
+          if (flap) lum = tip >= 0 ? 0.9 : 0.38;
+          lum *= 0.85 + 0.3 * noise[i];
+
+          const lvl = Math.min(4, Math.max(0, (lum * 5) | 0));
+          const pool = LEVELS[lvl];
+          let ch = pool[((noise[i] * 997) | 0) % pool.length];
+
+          const fold = inside && Math.abs(v - bottomEdge) * 2 * EH < 0.9 && Math.abs(u) < 0.98;
+          const flapEdge = flap && Math.abs(v - tip * (1 - Math.abs(u))) * 2 * EH < 1.1;
+          if (fold || flapEdge) ch = " ";
+
+          const border = inside && (
+            Math.abs(Math.abs(u) - 1) * EW < 0.5 ||
+            v * 2 * EH < 0.5 ||
+            (1 - v) * 2 * EH < 0.5
+          );
+          if (border) { ch = "/"; lum = 0.82; }
+          if (ch === " ") continue;
+
+          let cr = lum * 242, cg = lum * 230, cb = lum * 214;
+          if (age < 0.28) {
+            ch = LEVELS[4][((noise[i] * 50) | 0) % LEVELS[4].length];
+            cr = 255; cg = 115; cb = 205;
+          }
+
+          if (t < melt[i]) {
+            put(r, c, ch, rgb(cr, cg, cb));
+          } else {
+            const a = t - melt[i];
+            if (a < 1.15) {
+              const pc = (c + velX[i] * a * 2.2) | 0;
+              const pr = (r + velY[i] * a * 2.2 + 4.5 * a * a) | 0;
+              const f = Math.pow(Math.max(0, 1 - a / 1.15), 1.4);
+              put(pr, pc, ch, rgb(cr * f + 255 * 0.35 * f, cg * f, cb * f + 190 * 0.35 * f));
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Pink heart seal & shatter
+    if (t >= T_HEART && t < T_CLICK + 1.5) {
+      const appear = smooth(T_HEART, T_HEART + 0.55, t);
+      const scale = t >= T_CLICK ? 1.14 : appear * (1 + 0.06 * Math.sin(t * 6));
+      if (scale > 0.05) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = (c - EC) / (8.5 * scale);
+            const y = -(r - (ER + 0.8)) / (4.4 * scale);
+            if (Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y <= 0) {
+              const i = r * COLS + c;
+              const ch = noise[i] > 0.78 ? "♥" : LEVELS[4][((noise[i] * 997) | 0) % LEVELS[4].length];
+              const mix = Math.max(0, Math.min(1, (y + 1) / 2.2));
+              const cr = 255 * mix + 175 * (1 - mix);
+              const cg = 102;
+              const cb = 200 * mix + 255 * (1 - mix);
+
+              if (t < T_CLICK + 0.12) {
+                put(r, c, ch, rgb(cr, cg, cb));
+              } else {
+                const a = t - T_CLICK - 0.12;
+                const ang = noise[i] * 6.28 + c * 0.3;
+                const pc = (c + Math.cos(ang) * a * 22 * (0.5 + noise[i])) | 0;
+                const pr = (r + Math.sin(ang) * a * 11 * (0.5 + noise[i]) + 8 * a * a) | 0;
+                const f = Math.max(0, 1 - a / 1.35);
+                put(pr, pc, ch, rgb(cr * f, cg * f, cb * f));
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 3. Click ripple
+    if (t >= T_CLICK && t < T_CLICK + 0.85) {
+      const a = (t - T_CLICK) / 0.85;
+      const f = 1 - a;
+      for (let k = 0; k < 90; k++) {
+        const ang = (2 * Math.PI * k) / 90;
+        const rr = (ER + 0.8 + Math.sin(ang) * a * 11) | 0;
+        const cc = (EC + Math.cos(ang) * a * 22) | 0;
+        put(rr, cc, "·", rgb(255 * f, 120 * f, 210 * f));
+      }
+    }
+
+    // 4. 3D Rose (stem, leaves, unfolding petals)
+    if (t >= T_STEM) {
+      const headR = 14;
+      const stemBottom = 34;
+      const grow = smooth(T_STEM, T_STEM + 1.2, t);
+      const topR = stemBottom - (stemBottom - headR - 3) * grow;
+
+      for (let r = stemBottom; r >= topR; r--) {
+        const c = (EC + 2.2 * Math.sin((r - headR) / 4.5)) | 0;
+        put(r, c, "|", rgb(76, 217, 102));
+      }
+
+      // Two leaves
+      const leaves = [
+        { yb: 28, side: -1, start: T_STEM + 0.7 },
+        { yb: 24, side: 1, start: T_STEM + 1.0 }
+      ];
+      for (const lf of leaves) {
+        const f = smooth(lf.start, lf.start + 0.65, t);
+        if (f <= 0) continue;
+        const xb = EC + 2.2 * Math.sin((lf.yb - headR) / 4.5);
+        for (let s = 0; s <= 1; s += 0.05) {
+          for (let w = -1; w <= 1; w += 0.35) {
+            const lc = (xb + lf.side * s * 13 * f) | 0;
+            const lr = (lf.yb - s * 3.2 * f + w * 1.1 * f * Math.sin(Math.PI * s)) | 0;
+            const ch = Math.abs(w) < 0.2 ? "-" : (lf.side > 0 ? "/" : "\\");
+            const lum = 0.55 + 0.45 * (1 - Math.abs(w));
+            put(lr, lc, ch, rgb(76 * lum, 217 * lum, 102 * lum));
+          }
+        }
+      }
+
+      // Unfolding 3D flower head with Z-buffer
+      const bloom = smooth(T_BLOOM, T_BLOOM + 3.4, t);
+      if (bloom > 0) {
+        const zBuf = new Float32Array(ROWS * COLS).fill(-999);
+        const minTh = 15 * Math.PI - bloom * 15.6 * Math.PI;
+        const scale = 13.5 * (0.35 + 0.65 * bloom);
+
+        const tilt = (55 * Math.PI) / 180;
+        const rotY = t * 0.45;
+        const cosX = Math.cos(tilt), sinX = Math.sin(tilt);
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+        for (let i = 0; i < rosePts.length; i++) {
+          const pt = rosePts[i];
+          if (pt.th < minTh) continue;
+
+          // Rotate Y then X
+          const x1 = pt.px * cosY + pt.pz * sinY;
+          const z1 = -pt.px * sinY + pt.pz * cosY;
+          const y2 = (pt.py - 0.45) * cosX - z1 * sinX;
+          const z2 = (pt.py - 0.45) * sinX + z1 * cosX;
+
+          const persp = scale * 6 / (6 - z2);
+          const cc = (EC + x1 * persp * 1.85) | 0;
+          const rr = (headR - y2 * persp) | 0;
+          if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) continue;
+
+          const cell = rr * COLS + cc;
+          if (z2 > zBuf[cell]) {
+            zBuf[cell] = z2;
+            const lum = Math.min(1.25, (0.25 + 0.65 * Math.abs(y2)) * (0.4 + 0.6 * pt.rim * pt.rim) + 0.45 * Math.pow(pt.rim, 6));
+            const lvl = Math.min(4, Math.max(0, (lum / 0.24) | 0));
+            const pool = LEVELS[lvl];
+            const ch = pool[pt.seed % pool.length];
+            const hi = Math.max(0, lum - 0.8);
+            put(rr, cc, ch, rgb(255 * lum + 120 * hi, 28 * lum + 70 * hi, 48 * lum + 85 * hi));
+          }
+        }
+      }
+    }
+
+    // 5. Pure ASCII "FOR YOU" written left-to-right under the rose
+    if (t >= T_WORD) {
+      const p = smooth(T_WORD, T_WORD + 2.2, t);
+      const revealCol = Math.floor(WORD_W * p);
+      const beat = p >= 1 ? 1 + 0.14 * Math.sin(6 * t) : 1;
+
+      for (let gr = 0; gr < 7; gr++) {
+        for (let gc = 0; gc <= revealCol && gc < WORD_W; gc++) {
+          if (wordRows[gr][gc] !== "#") continue;
+          const rr = WORD_START_R + gr;
+          const cc = WORD_START_C + gc;
+          const idx = rr * COLS + cc;
+
+          // Leading pen-tip spark while writing
+          const isPenTip = p < 1 && gc >= revealCol - 1;
+          if (isPenTip) {
+            put(rr, cc, "*", rgb(255, 225, 235));
+          } else {
+            const ch = noise[idx] > 0.84 ? "♥" : LEVELS[4][((noise[idx] * 997) | 0) % LEVELS[4].length];
+            put(rr, cc, ch, rgb(255 * beat, 56 * beat, 92 * beat));
+          }
+        }
+      }
+    }
+
+    // 6. Twinkling background stars
+    for (const st of stars) {
+      const b = (28 + 26 * Math.sin(2 * t + st.ph)) | 0;
+      put(st.r, st.c, st.ch, rgb(b, b, b + 8), true);
+    }
+
+    // Build colored HTML spans row by row (pure text characters!)
+    let out = "";
+    for (let r = 0; r < ROWS; r++) {
+      let curCol = "";
+      for (let c = 0; c < COLS; c++) {
+        const i = r * COLS + c;
+        const ch = charGrid[i];
+        const col = colorGrid[i];
+        if (ch !== " ") {
+          if (col !== curCol) {
+            if (curCol) out += "</span>";
+            out += `<span style="color:${col}">`;
+            curCol = col;
+          }
+          out += ch;
+        } else {
+          if (curCol) { out += "</span>"; curCol = ""; }
+          out += " ";
+        }
+      }
+      if (curCol) out += "</span>";
+      if (r < ROWS - 1) out += "\n";
+    }
+    gridEl.innerHTML = out;
+
+    // Minimal HUD state
+    const state = t < T_CLICK ? "letter · sealed" : t < T_STEM ? "letter · opening" : t < T_BLOOM + 3.4 ? "letter · blooming" : "for you";
+    hudState.textContent = state;
+    gridEl.classList.toggle("can-click", t >= T_HEART && t < T_CLICK);
+  }
+
+  // Playback loop (30 FPS)
+  let startTime = performance.now();
+  let lastFrame = -1;
+
+  function loop(now) {
+    let t = (now - startTime) / 1000;
+    if (t >= DURATION + 2.5) {
+      startTime = now;
+      t = 0;
+    }
+    const frameIdx = Math.floor(t * 30);
+    if (frameIdx !== lastFrame) {
+      lastFrame = frameIdx;
+      renderFrame(Math.min(t, DURATION));
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Interactive click on the envelope seal to open immediately
+  gridEl.addEventListener("click", () => {
+    const t = (performance.now() - startTime) / 1000;
+    if (t < T_CLICK) {
+      startTime = performance.now() - T_CLICK * 1000;
+    }
+  });
+
+  replayBtn.addEventListener("click", () => {
+    startTime = performance.now();
+    lastFrame = -1;
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
