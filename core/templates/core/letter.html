@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>For You Page</title>
+<title>For You — Pure ASCII</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -24,17 +24,21 @@
     background: #0a0a0d;
     border: 1px solid #1f1f26;
     border-radius: 14px;
-    padding: 16px 18px 14px;
+    padding: 14px 12px 12px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    width: fit-content;
     max-width: 100%;
+    margin: 0 auto;
     overflow: hidden;
   }
 
-  /* Pure ASCII grid container */
+  /* Pure ASCII grid container: 84 cols auto-fit di layar HP maupun desktop */
   #ascii-grid {
-    font-size: clamp(7.5px, 1.35vw, 11.5px);
+    display: block;
+    margin: 0 auto;
+    font-size: clamp(5.2px, 1.52vw, 11.5px);
     line-height: 1.18;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     white-space: pre;
     user-select: text;
     text-shadow: 0 0 6px currentColor;
@@ -179,6 +183,15 @@
   const gridEl = document.getElementById("ascii-grid");
   const hudState = document.getElementById("hud-state");
   const replayBtn = document.getElementById("replay-btn");
+
+  // Auto-fit font size agar 84 kolom selalu pas 100% di dalam .stage (HP & Desktop)
+  function fitAsciiGrid() {
+    const availW = Math.min(window.innerWidth - 56, 620);
+    const idealSize = availW / (COLS * 0.64);
+    gridEl.style.fontSize = `${Math.max(4.8, Math.min(11.5, idealSize)).toFixed(2)}px`;
+  }
+  fitAsciiGrid();
+  window.addEventListener("resize", fitAsciiGrid);
 
   const smooth = (a, b, x) => {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
