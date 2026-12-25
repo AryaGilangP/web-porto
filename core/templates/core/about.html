@@ -42,36 +42,112 @@
             animation-play-state: running;
         }
 
-        /* Full-Cover Interactive King (Center) & 4 Queens Playing Cards */
-        .cover-card {
-            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
-            transform-origin: 50% 135%;
+        /* 4 Kings Deal-Flip Animation */
+        .kings-stage {
+            perspective: 1200px;
         }
 
-        /* Default resting fan: 2 Queens left, King in the middle, 2 Queens right */
-        .cover-card-1 { transform: rotate(-16deg) translate(-28px, 5px); z-index: 1; }
-        .cover-card-2 { transform: rotate(-8deg) translate(-14px, 1px); z-index: 2; }
-        .cover-card-3 { transform: rotate(0deg) translate(0px, -4px); z-index: 10; }
-        .cover-card-4 { transform: rotate(8deg) translate(14px, 1px); z-index: 2; }
-        .cover-card-5 { transform: rotate(16deg) translate(28px, 5px); z-index: 1; }
+        .king-card {
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            position: relative;
+        }
 
-        /* Hover ("once floated"): cards spread outwards symmetrically around the King */
-        #card-cover-overlay:hover .cover-card-1 { transform: rotate(-32deg) translate(-66px, 16px); }
-        #card-cover-overlay:hover .cover-card-2 { transform: rotate(-16deg) translate(-34px, 4px); }
-        #card-cover-overlay:hover .cover-card-3 { transform: rotate(0deg) translate(0px, -10px) scale(1.03); }
-        #card-cover-overlay:hover .cover-card-4 { transform: rotate(16deg) translate(34px, 4px); }
-        #card-cover-overlay:hover .cover-card-5 { transform: rotate(32deg) translate(66px, 16px); }
+        .king-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: rotateY(0deg);
+        }
 
-        /* Revealed state: cards fling outwards & fade away */
+        /* Staggered resting fan */
+        .king-1 { transition-delay: 0ms; transform: rotate(-10deg) translateY(8px); }
+        .king-2 { transition-delay: 50ms; transform: rotate(-3deg) translateY(-2px); }
+        .king-3 { transition-delay: 100ms; transform: rotate(3deg) translateY(-2px); }
+        .king-4 { transition-delay: 150ms; transform: rotate(10deg) translateY(8px); }
+
+        .king-1 .king-card-inner { transition-delay: 0ms; }
+        .king-2 .king-card-inner { transition-delay: 90ms; }
+        .king-3 .king-card-inner { transition-delay: 180ms; }
+        .king-4 .king-card-inner { transition-delay: 270ms; }
+
+        /* Hover subtle lift before flipping */
+        #card-cover-overlay:hover .king-1 { transform: rotate(-14deg) translate(-8px, -2px); }
+        #card-cover-overlay:hover .king-2 { transform: rotate(-5deg) translate(-2px, -10px); }
+        #card-cover-overlay:hover .king-3 { transform: rotate(5deg) translate(2px, -10px); }
+        #card-cover-overlay:hover .king-4 { transform: rotate(14deg) translate(8px, -2px); }
+
+        /* Revealed state: cards deal-flip 180deg then fade out */
+        #card-cover-overlay.is-flipping .king-card-inner,
+        #card-cover-overlay.is-revealed .king-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        #card-cover-overlay.is-flipping .king-1 { transform: rotate(-6deg) translate(-16px, -6px) scale(1.03); }
+        #card-cover-overlay.is-flipping .king-2 { transform: rotate(-2deg) translate(-5px, -10px) scale(1.03); }
+        #card-cover-overlay.is-flipping .king-3 { transform: rotate(2deg) translate(5px, -10px) scale(1.03); }
+        #card-cover-overlay.is-flipping .king-4 { transform: rotate(6deg) translate(16px, -6px) scale(1.03); }
+
         #card-cover-overlay.is-revealed {
             opacity: 0;
             pointer-events: none;
         }
-        #card-cover-overlay.is-revealed .cover-card-1 { transform: rotate(-55deg) translate(-155px, 55px) scale(0.9); }
-        #card-cover-overlay.is-revealed .cover-card-2 { transform: rotate(-30deg) translate(-85px, 38px) scale(0.9); }
-        #card-cover-overlay.is-revealed .cover-card-3 { transform: rotate(0deg) translate(0px, -40px) scale(0.92); }
-        #card-cover-overlay.is-revealed .cover-card-4 { transform: rotate(30deg) translate(85px, 38px) scale(0.9); }
-        #card-cover-overlay.is-revealed .cover-card-5 { transform: rotate(55deg) translate(155px, 55px) scale(0.9); }
+        #card-cover-overlay.is-revealed .king-1 { transform: rotate(-18deg) translate(-55px, 24px) scale(0.92); opacity: 0; }
+        #card-cover-overlay.is-revealed .king-2 { transform: rotate(-6deg) translate(-18px, 16px) scale(0.92); opacity: 0; }
+        #card-cover-overlay.is-revealed .king-3 { transform: rotate(6deg) translate(18px, 16px) scale(0.92); opacity: 0; }
+        #card-cover-overlay.is-revealed .king-4 { transform: rotate(18deg) translate(55px, 24px) scale(0.92); opacity: 0; }
+
+        .king-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0.65rem;
+        }
+
+        .king-back {
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(16, 185, 129, 0.14) 0px,
+                    rgba(16, 185, 129, 0.14) 4px,
+                    transparent 4px,
+                    transparent 10px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(16, 185, 129, 0.1) 0px,
+                    rgba(16, 185, 129, 0.1) 4px,
+                    transparent 4px,
+                    transparent 10px
+                ),
+                #111827;
+        }
+
+        html:not(.dark) .king-back {
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(220, 38, 38, 0.12) 0px,
+                    rgba(220, 38, 38, 0.12) 4px,
+                    transparent 4px,
+                    transparent 10px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(17, 24, 39, 0.08) 0px,
+                    rgba(17, 24, 39, 0.08) 4px,
+                    transparent 4px,
+                    transparent 10px
+                ),
+                #ffffff;
+        }
+
+        .king-front {
+            transform: rotateY(180deg);
+        }
     </style>
 </head>
 <body class="bg-[#f9f9f9] dark:bg-[#0a0a0a] text-[#111111] dark:text-[#ededed] font-sans antialiased transition-colors duration-300">
@@ -81,181 +157,218 @@
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-16 sm:space-y-24">
         
-        <!-- Section 1: Personal Intro & Photo Carousel -->
+        <!-- Section 1: Personal Intro & Single Profile Photo with 4 Kings Flip -->
         <section class="flex flex-col md:flex-row justify-between items-start gap-10 sm:gap-16 pb-16 border-b border-gray-200 dark:border-neutral-800">
             
-            <!-- Left Side: Personal Intro -->
+            <!-- Left Side: Personal Intro (Clean KBBI Name Definitions) -->
             <div class="w-full md:w-5/12 space-y-6 sm:space-y-8">
                 <div class="space-y-4">
-                    <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
-                        Arya <span class="inline-block px-2 py-0.5 bg-green-500/20 dark:bg-green-400/20 text-green-600 dark:text-green-400">Gilang</span> P.
+                    <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-gray-800 dark:text-white leading-none">
+                        Arya <span class="inline-block px-2 py-0.5 bg-green-500/20 dark:bg-green-400/20 text-green-600 dark:text-green-400">Gilang</span> Prasetya
                     </h1>
                     <div class="inline-block text-xs font-mono text-gray-500 dark:text-neutral-400 border border-gray-200 dark:border-neutral-800 rounded bg-white dark:bg-neutral-900 px-2.5 py-1.5 leading-relaxed">
-                        information_systems · web_builder · product_manager · database · public_relations
+                        information_systems · web_builder · product_manager · public_relations
                     </div>
                 </div>
 
-                <p class="text-gray-600 dark:text-neutral-400 text-base sm:text-lg leading-relaxed">
-                    Hello, I'm Gilang—an aspiring Product Manager and Information Systems student at Universitas Indonesia with a strong technical foundation in workflows, system architecture, and product development. I enjoy working and communicating with highly collaborative and communicative people. I always seek new ways to sharpen my product sense and technical skills.
-                </p>
-                <div class="pt-1">
-                        <a href="{% url 'letter' %}"
-                           aria-label="Open secret letter"
-                           title="a little note for you"
-                           class="group relative inline-flex items-center justify-center p-2 rounded-lg text-pink-500 dark:text-pink-400 hover:text-pink-600 dark:hover:text-pink-300 transition-all duration-300 hover:scale-110 active:scale-95">
-                            <!-- Soft Ambient Pink Glow -->
-                            <span class="pointer-events-none absolute inset-0 rounded-lg bg-pink-500/20 dark:bg-pink-400/20 blur-md opacity-75 group-hover:opacity-100 group-hover:blur-lg transition-all duration-300 animate-pulse"></span>
-                            
-                            <!-- Tiny Envelope SVG Icon -->
-                            <svg class="relative w-4 h-4 drop-shadow-[0_0_8px_rgba(236,72,153,0.85)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                        </a>
+                <!-- KBBI Entries -->
+                <div class="space-y-4 text-sm sm:text-base">
+                    <!-- Entry 1: Arya -->
+                    <div class="leading-relaxed">
+                        <span class="font-bold text-gray-900 dark:text-white bg-yellow-200/80 dark:bg-yellow-400/20 dark:text-yellow-200 px-1 rounded-xs">arya<sup class="text-[10px] font-normal ml-0.5">1</sup></span>
+                        <span class="font-mono text-xs text-gray-500 dark:text-neutral-400 mx-1">/ar·ya/</span>
+                        <span class="italic font-serif font-semibold text-fuchsia-600 dark:text-fuchsia-400 mr-1.5">n</span>
+                        <span class="text-gray-700 dark:text-neutral-300">
+                            gelar yang diberikan kepada pegawai tinggi (misalnya bupati) dalam administrasi kerajaan Jawa pada zaman dahulu
+                        </span>
                     </div>
+
+                    <!-- Entry 2: Gilang -->
+                    <div class="leading-relaxed pt-4 border-t border-dashed border-gray-200 dark:border-neutral-800">
+                        <span class="font-bold text-gray-900 dark:text-white bg-yellow-200/80 dark:bg-yellow-400/20 dark:text-yellow-200 px-1 rounded-xs">gilang</span>
+                        <span class="font-mono text-xs text-gray-500 dark:text-neutral-400 mx-1">/gi·lang/</span>
+                        <span class="italic font-serif font-semibold text-fuchsia-600 dark:text-fuchsia-400 mr-1">a</span>
+                        <span class="text-gray-400 dark:text-neutral-500 mr-1">,</span>
+                        <span class="font-bold text-gray-900 dark:text-white bg-yellow-200/80 dark:bg-yellow-400/20 dark:text-yellow-200 px-1 rounded-xs">gilang-gemilang</span>
+                        <span class="font-mono text-xs text-gray-500 dark:text-neutral-400 mx-1">/gi·lang-ge·mi·lang/</span>
+                        <span class="italic font-serif font-semibold text-fuchsia-600 dark:text-fuchsia-400 mr-1.5">a</span>
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-200/80 dark:bg-amber-400/25 text-gray-900 dark:text-amber-200 text-[10px] font-bold mr-1">1</span>
+                        <span class="text-gray-700 dark:text-neutral-300">bercahaya terang; terang sekali;</span>
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-200/80 dark:bg-amber-400/25 text-gray-900 dark:text-amber-200 text-[10px] font-bold mx-1">2</span>
+                        <span class="text-gray-700 dark:text-neutral-300">amat elok; baik sekali; cemerlang;</span>
+                    </div>
+
+                    <!-- Entry 3: Prasetia -->
+                    <div class="leading-relaxed pt-4 border-t border-dashed border-gray-200 dark:border-neutral-800">
+                        <span class="font-bold text-gray-900 dark:text-white bg-yellow-200/80 dark:bg-yellow-400/20 dark:text-yellow-200 px-1 rounded-xs">prasetia</span>
+                        <span class="font-mono text-xs text-gray-500 dark:text-neutral-400 mx-1">/pra·se·tia/</span>
+                        <span class="italic font-serif font-semibold text-fuchsia-600 dark:text-fuchsia-400 mr-1.5">n</span>
+                        <span class="text-gray-700 dark:text-neutral-300">
+                            niat (janji) yang teguh:
+                        </span>
+                        <span class="block mt-1 italic text-sky-600 dark:text-sky-400 text-xs sm:text-sm">para sarjana baru diharapkan menaati -- yang baru saja diikrarkan</span>
+                    </div>
+
+                </div>
+                
+                <!-- Easter Egg: Subtle Glowing Pink Letter Icon -->
+                <div class="pt-1">
+                    <a href="{% url 'letter' %}"
+                       aria-label="Open secret letter"
+                       title="a little note for you"
+                       class="group relative inline-flex items-center justify-center p-2 rounded-lg text-pink-500 dark:text-pink-400 hover:text-pink-600 dark:hover:text-pink-300 transition-all duration-300 hover:scale-110 active:scale-95">
+                        <span class="pointer-events-none absolute inset-0 rounded-lg bg-pink-500/20 dark:bg-pink-400/20 blur-md opacity-75 group-hover:opacity-100 group-hover:blur-lg transition-all duration-300 animate-pulse"></span>
+                        <svg class="relative w-4 h-4 drop-shadow-[0_0_8px_rgba(236,72,153,0.85)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </a>
+                </div>
             </div>
 
-            <!-- Right Side: Landscape Carousel & Personal Info Grid -->
-            <div class="w-full md:w-7/12 space-y-8 sm:space-y-10">
+            <!-- Right Side: Single Portrait Photo + 4 Kings Deal-Flip Cover + Personal Info Grid -->
+            <div class="w-full md:w-7/12 space-y-6 sm:space-y-8">
                 
-                <!-- Landscape Profile Carousel -->
+                <!-- Single Profile Photo with 4 Kings Overlay -->
                 <div class="space-y-3">
-                    <div class="relative w-full h-56 sm:h-72 bg-gray-100 dark:bg-neutral-900 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm select-none">
+                    <div class="relative w-full aspect-square max-w-sm mx-auto bg-gray-100 dark:bg-neutral-900 rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-sm select-none">
                         
-                        <!-- Slides Container (Clean Photos — no buttons obstructing the image!) -->
-                        <div id="profile-slides">
-                            <!-- Slide 0 -->
-                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-100 z-10">
-                                <img src="{% static 'core/images/landscape_profile.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P. 1">
-                            </div>
+                        <!-- Single Photo (object-[50%_75%] keeps the seated subject framed nicely) -->
+                        <img src="{% static 'core/images/jakun_profile.jpeg' %}"
+                             class="w-full h-full object-cover object-[50%_75%]"
+                             alt="Arya Gilang P.">
 
-                            <!-- Slide 1 -->
-                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile1.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P. 2">
-                            </div>
-
-                            <!-- Slide 2 -->
-                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile2.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P. 3">
-                            </div>
-
-                            <!-- Slide 3 -->
-                            <div class="profile-slide absolute inset-0 transition-opacity duration-300 opacity-0 pointer-events-none">
-                                <img src="{% static 'core/images/landscape_profile3.jpeg' %}" class="w-full h-full object-cover" alt="Arya Gilang P. 4">
-                            </div>
-                        </div>
-
-                        <!-- Full-Screen King (Center) & 4 Queens Playing Card Cover Overlay -->
-                        <div id="card-cover-overlay" role="button" tabindex="0" aria-label="Tap to reveal photo"
-                             class="group absolute inset-0 z-20 bg-neutral-200/75 dark:bg-neutral-900/75 backdrop-blur-md flex flex-col items-center justify-center cursor-pointer transition-all duration-500">
+                        <!-- 4 Kings Playing Card Overlay (Click to deal-flip & reveal photo) -->
+                        <div id="card-cover-overlay" role="button" tabindex="0" aria-label="Tap to deal and flip the 4 Kings"
+                             class="kings-stage group absolute inset-0 z-20 bg-neutral-200/75 dark:bg-neutral-900/75 backdrop-blur-md flex flex-col items-center justify-center cursor-pointer transition-opacity duration-500">
                             
-                            <!-- Subtle radial glow behind the deck -->
+                            <!-- Subtle radial glow -->
                             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.08)_0%,transparent_65%)] dark:bg-[radial-gradient(circle_at_center,rgba(74,222,128,0.12)_0%,transparent_65%)] opacity-70 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-                            <!-- Large Fanned 5-Card Deck (2 Queens Left · King Center · 2 Queens Right) -->
-                            <div class="relative w-48 h-32 sm:w-60 sm:h-40 flex items-center justify-center mt-1">
+                            <!-- 4 Kings Row -->
+                            <div class="flex items-center justify-center gap-2 sm:gap-3 px-3">
                                 
-                                <!-- Card 1 (Far Left): Queen of Spades (Light: Black Suit | Dark: White Suit) -->
-                                <div class="cover-card cover-card-1 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-neutral-900/85 dark:border-white/75 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
-                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-white">
-                                        <div>Q</div>
-                                        <div class="text-[11px] sm:text-xs">♠</div>
+                                <!-- King 1: Spades -->
+                                <div class="king-card king-1 w-14 h-20 sm:w-20 sm:h-28">
+                                    <div class="king-card-inner">
+                                        <!-- Back -->
+                                        <div class="king-face king-back border-2 border-neutral-900/80 dark:border-emerald-400/70 shadow-xl flex items-center justify-center p-1.5">
+                                            <div class="w-full h-full rounded-md border border-dashed border-neutral-900/35 dark:border-emerald-400/40 flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold text-neutral-900/70 dark:text-emerald-400/80">
+                                                A·G
+                                            </div>
+                                        </div>
+                                        <!-- Front: K♠ -->
+                                        <div class="king-face king-front bg-white dark:bg-neutral-950 border-2 border-neutral-950 dark:border-white/80 shadow-xl p-1.5 flex flex-col justify-between">
+                                            <div class="font-mono text-[10px] sm:text-xs font-extrabold leading-none text-neutral-950 dark:text-white">
+                                                <div>K</div>
+                                                <div class="text-[9px] sm:text-[10px]">♠</div>
+                                            </div>
+                                            <div class="self-center text-xl sm:text-3xl text-neutral-950 dark:text-white">♠</div>
+                                            <div class="font-mono text-[8px] sm:text-[10px] font-bold text-neutral-950 dark:text-white self-end rotate-180 leading-none">K♠</div>
+                                        </div>
                                     </div>
-                                    <div class="self-center text-2xl sm:text-3xl text-neutral-950 dark:text-white">♠</div>
-                                    <div class="font-mono text-[10px] font-bold text-neutral-900 dark:text-white self-end rotate-180 leading-none">Q♠</div>
                                 </div>
 
-                                <!-- Card 2 (Inner Left): Queen of Hearts (Light: Red Suit | Dark: Green Suit) -->
-                                <div class="cover-card cover-card-2 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-red-600/85 dark:border-emerald-400/80 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
-                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-red-600 dark:text-emerald-400">
-                                        <div>Q</div>
-                                        <div class="text-[11px] sm:text-xs">♥</div>
+                                <!-- King 2: Hearts -->
+                                <div class="king-card king-2 w-14 h-20 sm:w-20 sm:h-28">
+                                    <div class="king-card-inner">
+                                        <!-- Back -->
+                                        <div class="king-face king-back border-2 border-red-600/80 dark:border-emerald-400/70 shadow-xl flex items-center justify-center p-1.5">
+                                            <div class="w-full h-full rounded-md border border-dashed border-red-600/40 dark:border-emerald-400/40 flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold text-red-600/80 dark:text-emerald-400/80">
+                                                A·G
+                                            </div>
+                                        </div>
+                                        <!-- Front: K♥ -->
+                                        <div class="king-face king-front bg-white dark:bg-neutral-950 border-2 border-red-600/85 dark:border-emerald-400/85 shadow-xl p-1.5 flex flex-col justify-between">
+                                            <div class="font-mono text-[10px] sm:text-xs font-extrabold leading-none text-red-600 dark:text-emerald-400">
+                                                <div>K</div>
+                                                <div class="text-[9px] sm:text-[10px]">♥</div>
+                                            </div>
+                                            <div class="self-center text-xl sm:text-3xl text-red-600 dark:text-emerald-400">♥</div>
+                                            <div class="font-mono text-[8px] sm:text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">K♥</div>
+                                        </div>
                                     </div>
-                                    <div class="self-center text-2xl sm:text-3xl text-red-600 dark:text-emerald-400">♥</div>
-                                    <div class="font-mono text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">Q♥</div>
                                 </div>
 
-                                <!-- Card 3 (CENTER): King of Spades (Hero Card) -->
-                                <div class="cover-card cover-card-3 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-950 border-2 border-neutral-950 dark:border-emerald-400 shadow-[0_14px_34px_rgba(0,0,0,0.22)] dark:shadow-[0_14px_36px_rgba(16,185,129,0.22)] p-2 flex flex-col justify-between">
-                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-emerald-400">
-                                        <div>K</div>
-                                        <div class="text-[11px] sm:text-xs">♠</div>
+                                <!-- King 3: Diamonds -->
+                                <div class="king-card king-3 w-14 h-20 sm:w-20 sm:h-28">
+                                    <div class="king-card-inner">
+                                        <!-- Back -->
+                                        <div class="king-face king-back border-2 border-red-600/80 dark:border-emerald-400/70 shadow-xl flex items-center justify-center p-1.5">
+                                            <div class="w-full h-full rounded-md border border-dashed border-red-600/40 dark:border-emerald-400/40 flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold text-red-600/80 dark:text-emerald-400/80">
+                                                A·G
+                                            </div>
+                                        </div>
+                                        <!-- Front: K♦ -->
+                                        <div class="king-face king-front bg-white dark:bg-neutral-950 border-2 border-red-600/85 dark:border-emerald-400/85 shadow-xl p-1.5 flex flex-col justify-between">
+                                            <div class="font-mono text-[10px] sm:text-xs font-extrabold leading-none text-red-600 dark:text-emerald-400">
+                                                <div>K</div>
+                                                <div class="text-[9px] sm:text-[10px]">♦</div>
+                                            </div>
+                                            <div class="self-center text-xl sm:text-3xl text-red-600 dark:text-emerald-400">♦</div>
+                                            <div class="font-mono text-[8px] sm:text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">K♦</div>
+                                        </div>
                                     </div>
-                                    <div class="self-center text-3xl sm:text-4xl text-neutral-950 dark:text-emerald-400">♠</div>
-                                    <div class="font-mono text-xs font-extrabold text-neutral-950 dark:text-emerald-400 self-end rotate-180 leading-none">K♠</div>
                                 </div>
 
-                                <!-- Card 4 (Inner Right): Queen of Diamonds (Light: Red Suit | Dark: Green Suit) -->
-                                <div class="cover-card cover-card-4 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-red-600/85 dark:border-emerald-400/80 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
-                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-red-600 dark:text-emerald-400">
-                                        <div>Q</div>
-                                        <div class="text-[11px] sm:text-xs">♦</div>
+                                <!-- King 4: Clubs -->
+                                <div class="king-card king-4 w-14 h-20 sm:w-20 sm:h-28">
+                                    <div class="king-card-inner">
+                                        <!-- Back -->
+                                        <div class="king-face king-back border-2 border-neutral-900/80 dark:border-emerald-400/70 shadow-xl flex items-center justify-center p-1.5">
+                                            <div class="w-full h-full rounded-md border border-dashed border-neutral-900/35 dark:border-emerald-400/40 flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold text-neutral-900/70 dark:text-emerald-400/80">
+                                                A·G
+                                            </div>
+                                        </div>
+                                        <!-- Front: K♣ -->
+                                        <div class="king-face king-front bg-white dark:bg-neutral-950 border-2 border-neutral-950 dark:border-white/80 shadow-xl p-1.5 flex flex-col justify-between">
+                                            <div class="font-mono text-[10px] sm:text-xs font-extrabold leading-none text-neutral-950 dark:text-white">
+                                                <div>K</div>
+                                                <div class="text-[9px] sm:text-[10px]">♣</div>
+                                            </div>
+                                            <div class="self-center text-xl sm:text-3xl text-neutral-950 dark:text-white">♣</div>
+                                            <div class="font-mono text-[8px] sm:text-[10px] font-bold text-neutral-950 dark:text-white self-end rotate-180 leading-none">K♣</div>
+                                        </div>
                                     </div>
-                                    <div class="self-center text-2xl sm:text-3xl text-red-600 dark:text-emerald-400">♦</div>
-                                    <div class="font-mono text-[10px] font-bold text-red-600 dark:text-emerald-400 self-end rotate-180 leading-none">Q♦</div>
-                                </div>
-
-                                <!-- Card 5 (Far Right): Queen of Clubs (Light: Black Suit | Dark: White Suit) -->
-                                <div class="cover-card cover-card-5 absolute w-20 h-28 sm:w-24 sm:h-36 rounded-lg bg-white dark:bg-neutral-900 border-2 border-neutral-900/85 dark:border-white/75 shadow-xl dark:shadow-[0_10px_25px_rgba(0,0,0,0.8)] p-2 flex flex-col justify-between">
-                                    <div class="font-mono text-xs sm:text-sm font-extrabold leading-none text-neutral-950 dark:text-white">
-                                        <div>Q</div>
-                                        <div class="text-[11px] sm:text-xs">♣</div>
-                                    </div>
-                                    <div class="self-center text-2xl sm:text-3xl text-neutral-950 dark:text-white">♣</div>
-                                    <div class="font-mono text-[10px] font-bold text-neutral-900 dark:text-white self-end rotate-180 leading-none">Q♣</div>
                                 </div>
                             </div>
 
-                            <!-- Hover Prompt ("tap to reveal" once floated) -->
-                            <div class="mt-3 sm:mt-4 h-6 flex items-center justify-center">
-                                <span class="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 group-hover:border-red-600/50 dark:group-hover:border-emerald-400/50 font-mono text-[11px] font-semibold tracking-wider uppercase text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-emerald-400 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                                    tap to reveal
+                            <!-- Hover Prompt -->
+                            <div class="mt-4 h-6 flex items-center justify-center">
+                                <span class="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/15 dark:border-white/15 group-hover:border-red-600/50 dark:group-hover:border-emerald-400/50 font-mono text-[10px] font-semibold tracking-wider uppercase text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-emerald-400 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                                    tap to deal &amp; flip
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Controls Bar Under the Image (Prev/Next + Card Hand Toggle replacing grey dots) -->
-                    <div class="flex items-center justify-between gap-3 pt-0.5">
-                        <!-- Prev (<) Button -->
-                        <button id="profile-prev-btn" type="button" aria-label="Previous photo"
-                            class="bg-white dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-800 dark:text-neutral-200 border border-gray-200 dark:border-neutral-800 w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition active:scale-95 cursor-pointer shadow-xs">
-                            &lt;
-                        </button>
-
-                        <!-- Center Card-Hand Toggle (King in middle; Light: Black & Red | Dark: White & Green) -->
-                        <button id="card-hand-toggle" type="button" title="Cover / reveal photo with cards"
-                            class="group inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 border border-gray-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-emerald-400/50 font-mono text-xs transition active:scale-95 cursor-pointer shadow-2xs">
+                    <!-- Center Toggle Button Below Photo -->
+                    <div class="flex items-center justify-center pt-0.5">
+                        <button id="card-hand-toggle" type="button" title="Deal / reset the 4 Kings"
+                            class="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800 border border-gray-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-emerald-400/50 font-mono text-xs transition active:scale-95 cursor-pointer shadow-2xs">
                             <span class="text-neutral-400 dark:text-neutral-500">[</span>
-                            <span class="text-neutral-950 dark:text-white font-semibold">♠Q</span>
-                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♥Q</span>
-                            <span class="text-neutral-950 dark:text-emerald-400 font-extrabold px-0.5">· ♠K ·</span>
-                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♦Q</span>
-                            <span class="text-neutral-950 dark:text-white font-semibold">♣Q</span>
+                            <span class="text-neutral-950 dark:text-white font-semibold">♠K</span>
+                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♥K</span>
+                            <span class="text-red-600 dark:text-emerald-400 font-semibold">♦K</span>
+                            <span class="text-neutral-950 dark:text-white font-semibold">♣K</span>
                             <span class="text-neutral-400 dark:text-neutral-500">]</span>
-                        </button>
-
-                        <!-- Next (>) Button -->
-                        <button id="profile-next-btn" type="button" aria-label="Next photo"
-                            class="bg-white dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-800 dark:text-neutral-200 border border-gray-200 dark:border-neutral-800 w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition active:scale-95 cursor-pointer shadow-xs">
-                            &gt;
                         </button>
                     </div>
                 </div>
 
                 <!-- Personal Info Table (Location, Education, Status) -->
-                <div class="divide-y divide-gray-200 dark:divide-neutral-800 border-t border-b border-gray-200 dark:border-neutral-800 font-mono text-xs sm:text-sm">
-                    <div class="py-3.5 flex justify-between items-center gap-4">
-                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-xs">location</span>
+                <div class="w-full max-w-sm mx-auto divide-y divide-gray-200 dark:divide-neutral-800 border-t border-b border-gray-200 dark:border-neutral-800 font-mono text-xs">
+                    <div class="py-2.5 flex justify-between items-center gap-4">
+                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-[11px]">location</span>
                         <span class="text-gray-800 dark:text-neutral-200 text-right">Kota Depok / Jakarta Selatan</span>
                     </div>
 
-                    <div class="py-3.5 flex justify-between items-center gap-4">
-                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-xs">education</span>
+                    <div class="py-2.5 flex justify-between items-center gap-4">
+                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-[11px]">education</span>
                         <span class="text-gray-800 dark:text-neutral-200 text-right">Universitas Indonesia</span>
                     </div>
 
-                    <div class="py-3.5 flex justify-between items-center gap-4">
-                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-xs">status</span>
+                    <div class="py-2.5 flex justify-between items-center gap-4">
+                        <span class="text-gray-400 dark:text-neutral-500 uppercase tracking-wider text-[11px]">status</span>
                         <a href="{% url 'flower' %}" 
                            class="group inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-500/10 dark:bg-green-400/10 border border-green-500/30 text-green-600 dark:text-green-400 font-bold hover:bg-pink-500/10 hover:border-pink-500/40 hover:text-pink-500 dark:hover:text-pink-400 active:scale-95 transition-all cursor-pointer">
                             <span class="relative flex h-2 w-2">
@@ -288,8 +401,6 @@
                 <div class="vinyl-card group flex items-center gap-4" data-audio="{% static 'core/audio/membasuh.mp3' %}">
                     <button type="button" aria-label="Play Membasuh preview"
                             class="vinyl-toggle relative flex items-center w-36 h-24 shrink-0 cursor-pointer focus:outline-none">
-                        
-                        <!-- Kiri: Cover Album -->
                         <div class="relative z-10 w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-md">
                             <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="Membasuh - Hindia, Rara Sekar">
                             <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -298,15 +409,10 @@
                                 </span>
                             </div>
                         </div>
-
-                        <!-- Kanan: Piringan Vinyl CSS yang Menyembul Setengah Lingkaran -->
                         <div class="vinyl-disc absolute left-12 w-24 h-24 rounded-full border border-neutral-700/80 shadow-lg flex items-center justify-center">
-                            <!-- Ring alur dalam -->
                             <div class="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center">
-                                <!-- Crop bulat foto album cover di tengah vinyl -->
                                 <div class="relative w-10 h-10 rounded-full overflow-hidden border border-black/60 shadow-inner">
                                     <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover" alt="">
-                                    <!-- Lubang tengah piringan hitam -->
                                     <span class="absolute inset-0 m-auto w-2 h-2 rounded-full bg-[#f9f9f9] dark:bg-[#0a0a0a] border border-black/40"></span>
                                 </div>
                             </div>
@@ -341,8 +447,6 @@
                 <div class="vinyl-card group flex items-center gap-4" data-audio="{% static 'core/audio/langitruntuh.mp3' %}">
                     <button type="button" aria-label="Play Langitruntuh preview"
                             class="vinyl-toggle relative flex items-center w-36 h-24 shrink-0 cursor-pointer focus:outline-none">
-                        
-                        <!-- Kiri: Cover Album -->
                         <div class="relative z-10 w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-gray-200 dark:border-neutral-800 shadow-md">
                             <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover" alt="Langitruntuh - .Feast">
                             <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -351,15 +455,10 @@
                                 </span>
                             </div>
                         </div>
-
-                        <!-- Kanan: Piringan Vinyl CSS yang Menyembul Setengah Lingkaran -->
                         <div class="vinyl-disc absolute left-12 w-24 h-24 rounded-full border border-neutral-700/80 shadow-lg flex items-center justify-center">
-                            <!-- Ring alur dalam -->
                             <div class="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center">
-                                <!-- Crop bulat foto album cover di tengah vinyl -->
                                 <div class="relative w-10 h-10 rounded-full overflow-hidden border border-black/60 shadow-inner">
                                     <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover" alt="">
-                                    <!-- Lubang tengah piringan hitam -->
                                     <span class="absolute inset-0 m-auto w-2 h-2 rounded-full bg-[#f9f9f9] dark:bg-[#0a0a0a] border border-black/40"></span>
                                 </div>
                             </div>
@@ -400,7 +499,6 @@
                 </h3>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-6">
-                    <!-- Album 1: Menari dengan Bayangan -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/mdb.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Menari dengan Bayangan">
@@ -410,8 +508,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Hindia</p>
                         </div>
                     </div>
-
-                    <!-- Album 2: Membangun & Menghancurkan -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/membangundanmenghancurkan.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Membangun & Menghancurkan">
@@ -421,8 +517,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">.Feast</p>
                         </div>
                     </div>
-
-                    <!-- Album 3: Manusia -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/manusia.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Manusia">
@@ -432,8 +526,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Tulus</p>
                         </div>
                     </div>
-
-                    <!-- Album 4: Sorealist -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/sorealist.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Sorealist">
@@ -443,8 +535,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Sore</p>
                         </div>
                     </div>
-
-                    <!-- Album 5: AM -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/Arctic_Monkeys_-_AM.png' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="AM">
@@ -454,8 +544,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Arctic Monkeys</p>
                         </div>
                     </div>
-
-                    <!-- Album 6: Cigarettes After Sex -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/cigsaftersex.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Cigarettes After Sex">
@@ -465,8 +553,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Cigarettes After Sex</p>
                         </div>
                     </div>
-
-                    <!-- Album 7: Freudian -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/freudian.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Freudian">
@@ -476,8 +562,6 @@
                             <p class="text-xs text-gray-500 dark:text-neutral-400 truncate">Daniel Caesar</p>
                         </div>
                     </div>
-
-                    <!-- Album 8: Starboy -->
                     <div class="space-y-2.5">
                         <div class="aspect-square w-full rounded-md overflow-hidden border border-gray-200 dark:border-neutral-800 bg-gray-100 dark:bg-neutral-900 shadow-sm">
                             <img src="{% static 'core/music/starboy.jpg' %}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" alt="Starboy">
@@ -502,8 +586,6 @@
                         youtube &nearr;
                     </a>
                 </div>
-
-                <!-- Responsive 16:9 YouTube Embed Container (Full di mobile, kecil di desktop) -->
                 <div class="relative w-full md:max-w-lg aspect-video rounded-xl overflow-hidden border border-gray-200 dark:border-neutral-800 bg-black shadow-sm">
                     <iframe class="w-full h-full"
                             src="https://www.youtube-nocookie.com/embed/Dlrux5VCfpQ?rel=0"
@@ -527,8 +609,6 @@
     <!-- Idle Center Popup Modal ("Backburner" - NIKI) -->
     <div id="idle-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-500">
         <div id="idle-modal-card" class="relative overflow-hidden max-w-xl w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl transform scale-95 transition-transform duration-500">
-            
-            <!-- Full Left Blended Album Art (Nicole - NIKI) -->
             <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 sm:w-1/2 overflow-hidden select-none">
                 <img src="{% static 'core/music/nicole.jpeg' %}" 
                      alt="Nicole - NIKI" 
@@ -536,8 +616,6 @@
                      style="-webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 100%);">
                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-white dark:via-neutral-900/30 dark:to-neutral-900"></div>
             </div>
-
-            <!-- Foreground Interactive Content -->
             <div class="relative z-10 py-10 px-6 sm:py-12 sm:px-10 text-center space-y-5">
                 <div class="inline-flex items-center space-x-2 text-xs font-mono text-green-600 dark:text-green-400 uppercase tracking-wider">
                     <span class="relative flex h-2 w-2">
@@ -546,22 +624,18 @@
                     </span>
                     <span>idle_detected</span>
                 </div>
-
                 <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white leading-snug drop-shadow-sm">
                     "hey, are you still there?"
                 </h3>
-
                 <p class="font-mono text-xs sm:text-sm text-gray-600 dark:text-neutral-300">
                     — Backburner, NIKI
                 </p>
-
                 <div class="pt-2">
                     <button id="idle-close-btn" type="button" class="px-5 py-2.5 rounded-md bg-black dark:bg-white text-white dark:text-black font-mono text-xs font-medium hover:bg-gray-800 dark:hover:bg-neutral-200 active:scale-95 transition cursor-pointer shadow-sm">
                         yes, i'm here
                     </button>
                 </div>
             </div>
-
         </div>
     </div>
 
@@ -586,64 +660,52 @@
             });
         }
 
-        // 3. Landscape Profile Carousel + Full-Cover King & 4 Queens Reveal
-        const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
-        const profilePrevBtn = document.getElementById('profile-prev-btn');
-        const profileNextBtn = document.getElementById('profile-next-btn');
+        // 3. 4 Kings Deal-Flip Reveal Controller
         const cardCoverOverlay = document.getElementById('card-cover-overlay');
         const cardHandToggle = document.getElementById('card-hand-toggle');
-
-        let profileIdx = 0;
         let isCardsRevealed = false;
+        let flipTimer = null;
 
-        function setCardCoverState(revealed) {
-            isCardsRevealed = revealed;
+        function dealFlipReveal() {
+            if (!cardCoverOverlay || isCardsRevealed) return;
+            clearTimeout(flipTimer);
+            // Step 1: Flip all 4 Kings sequentially like being dealt
+            cardCoverOverlay.classList.add('is-flipping');
+            // Step 2: Fade out after flip finishes to reveal the photo cleanly
+            flipTimer = setTimeout(() => {
+                isCardsRevealed = true;
+                cardCoverOverlay.classList.add('is-revealed');
+                cardCoverOverlay.setAttribute('aria-hidden', 'true');
+            }, 950);
+        }
+
+        function resetCards() {
             if (!cardCoverOverlay) return;
-            cardCoverOverlay.classList.toggle('is-revealed', revealed);
-            cardCoverOverlay.setAttribute('aria-hidden', revealed ? 'true' : 'false');
+            clearTimeout(flipTimer);
+            isCardsRevealed = false;
+            cardCoverOverlay.classList.remove('is-revealed', 'is-flipping');
+            cardCoverOverlay.setAttribute('aria-hidden', 'false');
         }
 
-        function showProfileSlide(index) {
-            if (index < 0) profileIdx = profileSlides.length - 1;
-            else if (index >= profileSlides.length) profileIdx = 0;
-            else profileIdx = index;
-
-            profileSlides.forEach((slide, idx) => {
-                const active = idx === profileIdx;
-                slide.classList.toggle('opacity-100', active);
-                slide.classList.toggle('z-10', active);
-                slide.classList.toggle('opacity-0', !active);
-                slide.classList.toggle('pointer-events-none', !active);
-            });
-        }
-
-        // Clicking or pressing Enter/Space on the full-screen card overlay reveals the photos
         if (cardCoverOverlay) {
-            cardCoverOverlay.addEventListener('click', () => setCardCoverState(true));
+            cardCoverOverlay.addEventListener('click', dealFlipReveal);
             cardCoverOverlay.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setCardCoverState(true);
+                    dealFlipReveal();
                 }
             });
         }
 
-        // Clicking [ ♠Q ♥Q · ♠K · ♦Q ♣Q ] below the image toggles the card cover back over the picture
         if (cardHandToggle) {
             cardHandToggle.addEventListener('click', () => {
-                setCardCoverState(!isCardsRevealed);
+                if (isCardsRevealed || cardCoverOverlay.classList.contains('is-flipping')) {
+                    resetCards();
+                } else {
+                    dealFlipReveal();
+                }
             });
         }
-
-        // Prev/Next buttons below the image also automatically reveal if clicked while covered
-        profilePrevBtn.addEventListener('click', () => {
-            if (!isCardsRevealed) setCardCoverState(true);
-            showProfileSlide(profileIdx - 1);
-        });
-        profileNextBtn.addEventListener('click', () => {
-            if (!isCardsRevealed) setCardCoverState(true);
-            showProfileSlide(profileIdx + 1);
-        });
 
         // 4. CSS Vinyl + Audio Preview Controller
         const vinylCards = document.querySelectorAll('.vinyl-card');
@@ -657,7 +719,6 @@
             const playIcon = card.querySelector('.play-icon');
             const statusLabel = card.querySelector('.status-label');
             const eq = card.querySelector('.eq-indicator');
-
             if (disc) disc.classList.remove('is-playing');
             if (playIcon) playIcon.innerHTML = '&#9654;';
             if (statusLabel) statusLabel.textContent = 'play';
@@ -672,7 +733,6 @@
             const playIcon = card.querySelector('.play-icon');
             const statusLabel = card.querySelector('.status-label');
             const eq = card.querySelector('.eq-indicator');
-
             if (disc) disc.classList.add('is-playing');
             if (playIcon) playIcon.innerHTML = '&#10074;&#10074;';
             if (statusLabel) statusLabel.textContent = 'playing...';
@@ -687,18 +747,15 @@
             toggles.forEach(btn => {
                 btn.addEventListener('click', () => {
                     const audioSrc = card.dataset.audio;
-
                     if (activeCard === card && !sharedAudio.paused) {
                         sharedAudio.pause();
                         resetCardUI(card);
                         activeCard = null;
                         return;
                     }
-
                     if (activeCard && activeCard !== card) {
                         resetCardUI(activeCard);
                     }
-
                     if (sharedAudio.src !== new URL(audioSrc, window.location.origin).href) {
                         sharedAudio.src = audioSrc;
                     }
@@ -749,9 +806,7 @@
             idleTimer = setTimeout(showIdleModal, 60000);
         }
 
-        if (idleCloseBtn) {
-            idleCloseBtn.addEventListener('click', hideIdleModal);
-        }
+        if (idleCloseBtn) idleCloseBtn.addEventListener('click', hideIdleModal);
         if (idleModal) {
             idleModal.addEventListener('click', (e) => {
                 if (e.target === idleModal) hideIdleModal();
@@ -769,13 +824,11 @@
         // 6. Smooth Scroll Tanpa Hash di URL
         document.addEventListener("DOMContentLoaded", function () {
             const navLinks = document.querySelectorAll('a[href^="#"], a[href^="/#"]');
-
             navLinks.forEach(link => {
                 link.addEventListener("click", function (e) {
                     const href = this.getAttribute("href");
                     const targetId = href.replace(/^\/?#/, "");
                     const targetElement = document.getElementById(targetId);
-
                     if (targetElement) {
                         e.preventDefault();
                         targetElement.scrollIntoView({

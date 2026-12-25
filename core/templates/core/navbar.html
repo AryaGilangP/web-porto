@@ -1,4 +1,50 @@
 {% load static %}
+<style>
+    @keyframes snowFall {
+        0% {
+            transform: translate3d(0, -10vh, 0) rotate(0deg);
+        }
+        100% {
+            transform: translate3d(var(--drift, 20px), 105vh, 0) rotate(360deg);
+        }
+    }
+
+    #winter-snow-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 60;
+        overflow: hidden;
+    }
+
+    .snowflake {
+        position: absolute;
+        top: -5vh;
+        color: #93c5fd; /* soft icy blue agar kelihatan di light mode */
+        opacity: 0.75;
+        user-select: none;
+        will-change: transform;
+        animation: snowFall linear infinite;
+    }
+
+    html.dark .snowflake {
+        color: #e0f2fe; /* crisp white-blue di dark mode */
+        text-shadow: 0 0 6px rgba(186, 230, 253, 0.55);
+    }
+
+    /* Active state untuk tombol winter */
+    .winter-toggle.is-active {
+        border-color: #38bdf8 !important;
+        color: #0284c7 !important;
+        background-color: rgba(56, 189, 248, 0.12) !important;
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+    html.dark .winter-toggle.is-active {
+        color: #7dd3fc !important;
+        background-color: rgba(56, 189, 248, 0.15) !important;
+    }
+</style>
+
 <nav class="sticky top-0 z-50 bg-[#f9f9f9]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
     {% if request.resolver_match.url_name == 'project_detail' %}
     <!-- Minimal Detail Nav Bar -->
@@ -7,7 +53,7 @@
             &larr; Back to Home
         </a>
 
-        <div class="flex items-center space-x-2.5">
+        <div class="flex items-center space-x-2">
             <!-- Live JKT Clock -->
             <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-xs text-gray-600 dark:text-neutral-400 select-none">
                 <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
@@ -15,7 +61,14 @@
                 <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
             </div>
 
-            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
+            <!-- Winter Mode Toggle -->
+            <button type="button" class="winter-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-500 dark:text-neutral-400 hover:border-sky-400 hover:text-sky-500 transition cursor-pointer" aria-label="Toggle Winter Mode" title="Winter Mode">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+            </button>
+
+            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition cursor-pointer" aria-label="Toggle Dark Mode">
                 <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
@@ -62,20 +115,30 @@
                 <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
             </div>
 
-            <!-- Theme Toggle Button (Desktop) -->
-            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition" aria-label="Toggle Dark Mode">
-                <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-            </button>
+            <!-- Controls: Winter Mode + Dark Mode -->
+            <div class="flex items-center space-x-2">
+                <!-- Winter Mode Toggle (Desktop) -->
+                <button type="button" class="winter-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-500 dark:text-neutral-400 hover:border-sky-400 hover:text-sky-500 transition cursor-pointer" aria-label="Toggle Winter Mode" title="Winter Mode">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                    </svg>
+                </button>
+
+                <!-- Theme Toggle Button (Desktop) -->
+                <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition cursor-pointer" aria-label="Toggle Dark Mode" title="Dark/Light Mode">
+                    <svg class="hidden dark:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg class="block dark:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
 
             <a href="{% if request.resolver_match.url_name == 'index' %}#contact{% else %}{% url 'index' %}#contact{% endif %}" class="text-black dark:text-white border border-black dark:border-neutral-600 rounded-md px-4 py-1.5 bg-white dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Get in touch</a>
         </div>
 
-        <!-- Mobile Controls (Live Clock + Theme Toggle + Hamburger) -->
+        <!-- Mobile Controls (Live Clock + Winter Toggle + Theme Toggle + Hamburger) -->
         <div class="flex items-center space-x-2 md:hidden">
             <!-- Live JKT Clock (Mobile) -->
             <div class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-[11px] text-gray-600 dark:text-neutral-400 select-none">
@@ -84,7 +147,14 @@
                 <span class="jkt-clock-time font-semibold text-gray-900 dark:text-white">--:--</span>
             </div>
 
-            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300" aria-label="Toggle Dark Mode">
+            <!-- Winter Mode Toggle (Mobile) -->
+            <button type="button" class="winter-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-500 dark:text-neutral-400 cursor-pointer" aria-label="Toggle Winter Mode" title="Winter Mode">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+                </svg>
+            </button>
+
+            <button type="button" class="theme-toggle p-2 rounded-md border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-300 cursor-pointer" aria-label="Toggle Dark Mode">
                 <svg class="hidden dark:block w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
@@ -93,7 +163,7 @@
                 </svg>
             </button>
 
-            <button id="mobile-menu-btn" type="button" class="p-2 rounded-md text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus:outline-none" aria-label="Toggle Menu">
+            <button id="mobile-menu-btn" type="button" class="p-2 rounded-md text-gray-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus:outline-none cursor-pointer" aria-label="Toggle Menu">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -129,6 +199,7 @@
 </nav>
 
 <script>
+    // Live Jakarta Clock
     (function () {
         const clockEls = document.querySelectorAll('.jkt-clock-time');
         const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -149,5 +220,71 @@
 
         updateJakartaClock();
         setInterval(updateJakartaClock, 1000);
+    })();
+
+    // Lightweight Winter Mode Easter Egg (18 pure-CSS snowflakes)
+    (function () {
+        const winterBtns = document.querySelectorAll('.winter-toggle');
+        const SNOW_COUNT = 18;
+        const GLYPHS = ['❄', '•', '·', '❅'];
+        let snowLayer = null;
+
+        function createSnowLayer() {
+            const layer = document.createElement('div');
+            layer.id = 'winter-snow-layer';
+            layer.setAttribute('aria-hidden', 'true');
+
+            for (let i = 0; i < SNOW_COUNT; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = GLYPHS[i % GLYPHS.length];
+
+                const left = (i * (100 / SNOW_COUNT) + (Math.random() * 4 - 2)).toFixed(2);
+                const size = (10 + Math.random() * 8).toFixed(1);
+                const duration = (8 + Math.random() * 8).toFixed(2);
+                const delay = (-Math.random() * 14).toFixed(2);
+                const drift = ((Math.random() - 0.5) * 60).toFixed(0);
+
+                flake.style.left = `${left}%`;
+                flake.style.fontSize = `${size}px`;
+                flake.style.opacity = (0.35 + Math.random() * 0.45).toFixed(2);
+                flake.style.animationDuration = `${duration}s`;
+                flake.style.animationDelay = `${delay}s`;
+                flake.style.setProperty('--drift', `${drift}px`);
+
+                layer.appendChild(flake);
+            }
+            return layer;
+        }
+
+        function setWinterMode(enabled) {
+            winterBtns.forEach(btn => {
+                btn.classList.toggle('is-active', enabled);
+                btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            });
+
+            if (enabled) {
+                if (!snowLayer) {
+                    snowLayer = createSnowLayer();
+                    document.body.appendChild(snowLayer);
+                }
+            } else {
+                if (snowLayer) {
+                    snowLayer.remove();
+                    snowLayer = null;
+                }
+            }
+            localStorage.setItem('winterMode', enabled ? 'on' : 'off');
+        }
+
+        // Restore saved preference
+        setWinterMode(localStorage.getItem('winterMode') === 'on');
+
+        winterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const isActive = localStorage.getItem('winterMode') === 'on';
+                setWinterMode(!isActive);
+            });
+        });
     })();
 </script>
